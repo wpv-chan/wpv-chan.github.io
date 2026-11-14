@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A small, local layout patch for using Antigravity Remote Control on your phone in Firefox.">
+  <meta name="theme-color" content="#141219">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <title>Antigravity Mobile View</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="site.css">
+  <script src="site.js" defer></script>
+</head>
+<body>
+  <header class="site-header wrap">
+    <a class="wordmark" href="./" aria-label="Mobile View home"><img src="icon.svg" width="32" height="32" alt="">mobile view<span class="beta">BETA 0.1</span></a>
+    <a class="source-link" href="https://github.com/wpv-chan/wpv-chan.github.io/tree/master/antigravity-mobile/source">View source <span aria-hidden="true">↗</span></a>
+  </header>
+  <main class="wrap">
+    <section class="hero" aria-labelledby="title">
+      <div class="intro">
+        <div class="eyebrow"><span class="dot"></span> FOR ANTIGRAVITY REMOTE CONTROL</div>
+        <h1 id="title">Less pinching.<br>More <em>doing.</em></h1>
+        <p class="lead">Give your conversations a little breathing room. A mobile layout patch that works right inside Antigravity in Firefox.</p>
+        <a class="primary" href="#install">Set up mobile view <span aria-hidden="true">↓</span></a>
+        <p class="quiet">Firefox for Android &amp; desktop · Free · Open source</p>
+        <div class="benefits">
+          <div><span aria-hidden="true">Aa</span><p>Text you can read</p></div>
+          <div><span aria-hidden="true">↔</span><p>Room for one pane</p></div>
+          <div><span aria-hidden="true">⌨</span><p>A keyboard-aware view</p></div>
+        </div>
+      </div>
+      <figure class="illustration">
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <div class="phone">
+          <div class="phone-header"><span aria-hidden="true">☰</span><strong>Your workspace</strong><span class="online" aria-label="Online"></span></div>
+          <div class="phone-content"><span class="phone-label">CONVERSATION</span><h2>A little more space.</h2><div class="sample-message">Can we make this easier to use on my phone?</div><div class="sample-answer"><span class="spark" aria-hidden="true">✳</span><p>Readable text. Comfortable controls. One view at a time.</p></div><div class="sample-card"><span class="small-check">✓</span><div><strong>Made for a smaller screen</strong><p>Your original tools, with more room.</p></div></div></div>
+          <div class="sample-input"><span>Message Antigravity…</span><div><span class="sample-model">Your model <span aria-hidden="true">⌄</span></span><span class="sample-send" aria-hidden="true">↑</span></div></div>
+          <div class="home-indicator"></div>
+        </div>
+        <figcaption>Layout illustration · Your actual workspace stays on Google.</figcaption>
+      </figure>
+    </section>
+    <section id="install" class="install" aria-labelledby="install-heading">
+      <div class="section-heading"><div><span class="eyebrow">A ONE-TIME SETUP</span><h2 id="install-heading">Your phone. Your Firefox.<br>Your usual Antigravity.</h2></div><p>Use a signed Firefox extension to run the patch. No custom add-on signing or developer mode needed.</p></div>
+      <ol class="steps">
+        <li><span class="step-number">01</span><h3>Add Violentmonkey</h3><p>Install the userscript manager from Mozilla’s official add-ons site.</p><a href="https://addons.mozilla.org/en-US/firefox/addon/violentmonkey/">Add to Firefox <span aria-hidden="true">↗</span></a></li>
+        <li><span class="step-number">02</span><h3>Install mobile view</h3><p>Open the script below. Violentmonkey will show an installation screen; choose <strong>Confirm installation</strong>.</p><a class="install-script" href="antigravity-mobile.user.js">Install the patch <span aria-hidden="true">↗</span></a></li>
+        <li><span class="step-number">03</span><h3>Back to your workspace</h3><p>Open Antigravity and reload any existing tabs. Tap the <strong>Aa</strong> tab to choose your text size or original layout.</p><a href="https://antigravity.google.com/">Open Antigravity <span aria-hidden="true">↗</span></a></li>
+      </ol>
+      <div class="tip"><span aria-hidden="true">↳</span><p>On your phone, keep Firefox’s <strong>Desktop site</strong> switch off. If the script opens as plain code, install Violentmonkey first, then reopen the patch link.</p></div>
+    </section>
+    <section class="details" aria-label="About the patch">
+      <div><span class="eyebrow">HOW IT WORKS</span><h2>A layout change.<br>Everything stays with you.</h2><p>The patch runs locally on the official dashboard and its app frame. You keep Google’s existing sign-in, conversations, models, tools, and approval controls.</p><p>It has no analytics, makes no network requests, and stores only your layout preferences. This download page does not sign you in to Google.</p></div>
+      <div class="questions">
+        <details><summary>What does it improve?</summary><p>Readable conversation text with three sizes, larger composer controls, narrow-screen menus, horizontally scrolling code and tables, and sizing that responds to the keyboard. On supported desktop split layouts, the Aa menu lets you switch between Chats, Conversation, and Side panel.</p></details>
+        <details><summary>Can I switch it off?</summary><p>Tap Aa and turn off “Improve mobile layout” to restore the site’s styles. You can disable or remove the script in Violentmonkey. If you hide Aa, reopen settings through Violentmonkey’s “Mobile view settings” command.</p></details>
+        <details><summary>Has it been tested with my account?</summary><p>No. This is an initial beta based on Google’s publicly served 2.31.0 layout hooks and automated Firefox layout tests. Authenticated conversations and a real phone keyboard still need a device check. Google updates may change the interface; if something looks wrong, switch the patch off.</p></details>
+        <details><summary>Can I use a standalone extension?</summary><p>The same patch is packaged as a Firefox extension. The download below is <strong>unsigned source</strong>, for desktop temporary loading or submission to Mozilla for signing. Regular Firefox for Android requires a signed add-on. The Violentmonkey method above is ready to use without signing a new extension.</p><button class="text-button" data-download="extension-unsigned">Download extension source ZIP</button><span class="download-status" role="status"></span></details>
+        <details><summary>Can I inspect or change the code?</summary><p>Yes. The CSS and JavaScript are readable, and the source includes build instructions and browser checks.</p><a href="source/README.md">Read the documentation ↗</a><br><button class="text-button" data-download="source">Download complete source ZIP</button><span class="download-status" role="status"></span></details>
+        <details><summary>Does this work on Firefox for iPhone?</summary><p>No. This installation is for Firefox for Android or desktop. Firefox on iOS does not support this extension route.</p></details>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer wrap"><span><img src="icon.svg" width="22" height="22" alt="">A small improvement for a smaller screen.</span><p>Independent community patch. Not affiliated with Google.</p></footer>
+</body>
+</html>

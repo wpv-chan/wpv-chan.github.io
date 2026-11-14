@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "Antigravity Mobile View",
+  "version": "0.1.0",
+  "description": "Readable text, larger touch controls and mobile panes for Antigravity Remote Control.",
+  "permissions": ["storage"],
+  "content_scripts": [{
+    "matches": ["https://antigravity.google.com/*", "https://antigravity.static.usercontent.goog/web/*"],
+    "js": ["content.js"],
+    "all_frames": true,
+    "run_at": "document_start"
+  }],
+  "action": {
+    "default_title": "Antigravity Mobile View",
+    "default_popup": "popup.html"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "antigravity-mobile@wpv-chan.github.io",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {"required": ["none"]}
+    },
+    "gecko_android": {"strict_min_version": "140.0"}
+  }
+}

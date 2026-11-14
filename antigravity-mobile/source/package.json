@@ -1,0 +1,13 @@
+{
+  "name": "antigravity-mobile-view",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A local mobile layout patch for Antigravity Remote Control",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node tests/browser.cjs",
+    "check": "node --check src/mobile.js && node --check extension/popup.js && node --check scripts/build.mjs"
+  },
+  "devDependencies": {"playwright": "1.62.1"},
+  "license": "MIT"
+}

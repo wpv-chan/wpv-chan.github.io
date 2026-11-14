@@ -1,0 +1,196 @@
+/* Layout hooks verified against the public Antigravity 2.31.0 web bundle.
+   Every rule is gated by our attribute. Removing it restores the site. */
+html[data-agm-active] {
+  --app-font-scale: var(--agm-font-scale, 1.143) !important;
+  --ga-font-size-base: var(--agm-font-size, 16px);
+  --ga-font-size-sm: max(14px, calc(var(--agm-font-size, 16px) - 2px));
+  --ga-font-size-xs: 13px;
+  text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* The dashboard and its cross-origin app frame have separate viewports. */
+html[data-agm-active][data-agm-surface="dashboard"] ga-root {
+  height: var(--agm-height, 100dvh) !important;
+  min-height: 0 !important;
+  max-width: 100%;
+}
+html[data-agm-active] ga-remote-control,
+html[data-agm-active] ga-remote-control :is(.app-container, .iframe-panel) {
+  min-height: 0 !important;
+  min-width: 0 !important;
+}
+html[data-agm-active] ga-remote-control .iframe-panel {
+  flex: 1 1 0 !important;
+  overflow: hidden;
+}
+html[data-agm-active] ga-remote-control .iframe-panel > iframe {
+  width: 100% !important;
+  height: 100% !important;
+}
+html[data-agm-active][data-agm-surface="frame"] :is(body, #root) {
+  height: var(--agm-height, 100dvh) !important;
+  min-width: 0 !important;
+}
+html[data-agm-active] #root > :is(.h-screen, .agy-shell),
+html[data-agm-active] #root [data-testid="mobile-layout"] {
+  height: 100% !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+/* Expand the reading column without changing editors' monospace metrics. */
+html[data-agm-active] [data-testid="conversation-view"] {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  --conversation-nav-reserve: 0px !important;
+  scroll-padding-block: 16px;
+}
+html[data-agm-active] :is([data-markdown-root], [data-testid="user-message-content"]) {
+  font-size: var(--agm-font-size, 16px) !important;
+  line-height: 1.65 !important;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  max-width: 100%;
+  user-select: text;
+}
+html[data-agm-active] [data-markdown-root] :is(p, li) {
+  font-size: inherit !important;
+  line-height: inherit !important;
+}
+html[data-agm-active] [data-markdown-root] pre {
+  max-width: 100%;
+  overflow: auto !important;
+  white-space: pre !important;
+  overflow-wrap: normal;
+  font-size: max(13px, calc(var(--agm-font-size, 16px) - 2px));
+  touch-action: pan-x pan-y;
+}
+html[data-agm-active] [data-markdown-root] table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  white-space: normal;
+}
+html[data-agm-active] [data-markdown-root] :is(img, video) {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Keep the native composer and all submit/approval behavior. */
+html[data-agm-active] [data-testid="agent-input-box"] {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  padding-bottom: max(4px, env(safe-area-inset-bottom)) !important;
+}
+html[data-agm-active] :is([data-testid="agent-input-box"], [data-testid="side-question-panel"])
+  :is(textarea, [contenteditable="true"], [role="textbox"]) {
+  font-size: var(--agm-font-size, 16px) !important;
+  line-height: 1.5 !important;
+  min-height: 48px;
+  max-height: min(35dvh, 220px);
+  overflow-y: auto;
+  scroll-margin-block: 16px;
+}
+html[data-agm-active] [data-testid="input-box-bottom-toolbar"] {
+  flex-wrap: wrap !important;
+  row-gap: 4px;
+}
+html[data-agm-active] :is([data-testid="agent-input-box"], [data-testid="mobile-layout"],
+  [data-testid="sidebar-navigation-items"], [data-sidebar-scroll-container],
+  [data-testid="artifact-editor-header"], [data-testid="pane-titlebar-toolbar"])
+  :is(button, [role="button"]) {
+  min-height: 44px !important;
+  min-width: 44px;
+}
+html[data-agm-active] :is([data-testid="sidebar-toggle"],
+  [data-testid="aux_sidebar_toggle_button"], .instance-dropdown-trigger) {
+  min-height: 44px !important;
+  min-width: 44px;
+}
+html[data-agm-active] [data-testid="sidebar-navigation-items"] {
+  overflow-y: auto;
+  min-height: 0;
+}
+html[data-agm-active] :is([role="menuitem"], [role="option"]) {
+  min-height: 44px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+html[data-agm-active] :is([role="menu"], [role="listbox"], [role="dialog"],
+  .mat-mdc-menu-panel.instance-menu, mat-dialog-content) {
+  min-width: 0 !important;
+  max-width: calc(100vw - 24px) !important;
+  box-sizing: border-box;
+  overflow-x: auto;
+}
+html[data-agm-active] :is(.cdk-overlay-pane, .mat-mdc-dialog-panel) {
+  max-width: calc(100vw - 24px) !important;
+}
+
+/* Desktop fallback: turn the verified 2.31 split panes into one view at a
+   time. Native mobile layouts do not use these splitters. No app state is
+   written and neither pane is removed from the document. */
+html[data-agm-active] [data-testid="sidebar-split"] > :last-child,
+html[data-agm-active] [data-testid="aux-pane-split"] > :first-child {
+  width: 100% !important;
+  min-width: 0 !important;
+  margin-left: 0 !important;
+  flex: 1 1 0 !important;
+  pointer-events: auto !important;
+}
+html[data-agm-active] :is([data-testid="sidebar-split"], [data-testid="aux-pane-split"])
+  > [data-split-sash] {
+  display: none !important;
+}
+html[data-agm-active] [data-testid="sidebar-split"] > :first-child {
+  position: absolute !important;
+  inset: 0 auto 0 0 !important;
+  width: min(360px, calc(100% - 24px)) !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  z-index: 90 !important;
+  visibility: visible !important;
+  background: var(--sidebar, var(--background, Canvas));
+  box-shadow: 16px 0 40px #0004;
+  transform: translateX(-115%);
+  pointer-events: none !important;
+  transition: none !important;
+}
+html[data-agm-active] [data-testid="sidebar-split"] > :first-child > .h-full,
+html[data-agm-active] [data-testid="aux-pane-split"] > :last-child > .h-full {
+  position: relative !important;
+  inset: auto !important;
+  width: 100% !important;
+  height: 100% !important;
+  pointer-events: auto !important;
+}
+html[data-agm-active][data-agm-view="chats"] [data-testid="sidebar-split"] > :first-child {
+  transform: none;
+  pointer-events: auto !important;
+}
+html[data-agm-active] [data-testid="aux-pane-split"] > :last-child {
+  display: none !important;
+}
+html[data-agm-active][data-agm-view="panel"] [data-testid="aux-pane-split"] > :last-child {
+  display: flex !important;
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  visibility: visible !important;
+  z-index: 80 !important;
+  pointer-events: auto !important;
+  background: var(--background, Canvas);
+}
+
+/* Hover-only conversation actions remain available on a touchscreen. */
+html[data-agm-active] [data-testid="user-message-actions"] {
+  opacity: 1 !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-agm-active] [data-testid="conversation-view"] * {
+    scroll-behavior: auto !important;
+  }
+}
