@@ -1,0 +1,878 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#192432">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>泊车练习场 · 侧方停车与倒车入库</title>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMTAwIDEwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjEwMCIgaGVpZ2h0PSIxMDAiIGZpbGw9IiMxNzIzMzUiIHJ4PSIyMiIvPgo8cmVjdCB4PSIyMiIgeT0iMTYiIHdpZHRoPSI1NiIgaGVpZ2h0PSI2OCIgcng9IjkiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzY1ZWZiYSIgc3Ryb2tlLWRhc2hhcnJheT0iMTMgNyIgc3Ryb2tlLXdpZHRoPSI0Ii8+CjxwYXRoIGQ9Ik00MSA2OVYzMmgxMWExMSAxMSAwIDAgMSAwIDIySDQxIiBzdHJva2U9IiNmZmNhMzciIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSI4Ii8+Cjwvc3ZnPgo=" type="image/svg+xml">
+<style>
+:root{color-scheme:dark;--gold:#ffcc37;--mint:#64f0bc;--paper:#edf4ff;--ink:#17202d;
+ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none;margin:0;background-color:#101721}
+body{display:grid;place-items:center;touch-action:none;color:var(--paper);background:#0e1825}
+button{color:inherit;background:none;border:0;padding:0;font:inherit;cursor:pointer;touch-action:none;outline:none;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+button:active{filter:brightness(.91);transform:translateY(1px)}
+svg{fill:none;stroke:currentColor;stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round;width:1.5em;height:1.5em;display:block;flex-shrink:0;pointer-events:none}
+.defs{position:absolute;inset:0;width:0;height:0}
+[hidden]{display:none!important}
+#game{
+  display:flex;flex-direction:column;position:relative;isolation:isolate;
+  width:min(100vw,61vh);height:100vh;width:min(100vw,61dvh);height:100dvh;
+  container-type:size;background:#17202b;overflow:hidden;
+  --top:env(safe-area-inset-top,0px);--bottom:env(safe-area-inset-bottom,0px);
+}
+@media (max-width:600px) and (orientation:portrait){#game{width:100vw}}
+#street{position:relative;flex:1;min-height:0;isolation:isolate;overflow:hidden;background:#5b6a73}
+#scene,#flash{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}
+#flash{box-shadow:inset 0 0 13cqw #fc532dbf;opacity:0;z-index:3}
+#street.hit #flash{animation:bump .42s ease-out}
+@keyframes bump{0%{opacity:1}100%{opacity:0}}
+.topbar,.lower{position:absolute;left:3.6cqw;right:3.6cqw;display:flex;align-items:center;gap:2.1cqw;pointer-events:none}
+.topbar{top:calc(var(--top) + min(3.7cqw,2.1cqh))}
+.topbar button,.lower button,.topbar nav{pointer-events:auto}
+nav,.circle,#tip{
+ background:#182638;border:1px solid #ffffff20;
+ border-radius:99px;
+}
+.topbar nav{display:flex;margin-right:auto;padding:.94cqw;align-items:stretch;gap:.5cqw;height:min(12cqw,7cqh)}
+nav button{font-size:3.63cqw;font-weight:700;letter-spacing:.06em;color:#e5ecf6;padding:0 4.05cqw;border-radius:99px}
+nav button[aria-pressed=true],#gears button[aria-pressed=true],#go{
+ background:var(--gold);color:#142233;
+}
+.circle{width:min(11.4cqw,6.8cqh);aspect-ratio:1;color:#fff;font-size:3.9cqw}
+#reset svg{width:1.55em;height:1.55em;stroke-width:2.45}
+.lower{bottom:calc(4.85cqw + min(2.7cqw,1.5cqh));justify-content:space-between}
+#tip{min-height:9.3cqw;font-size:3.34cqw;padding:1.6cqw 3.6cqw 1.6cqw 2.7cqw;display:flex;align-items:center;gap:1.6cqw;
+ font-weight:600;letter-spacing:.012em;white-space:nowrap;transition:opacity .2s ease;color:#f5f8ff}
+#tip svg{width:4.3cqw;height:4.3cqw;stroke:var(--gold)}
+#tip[data-tone=ok] svg,#tip[data-tone=ok] span{color:var(--mint);stroke:var(--mint)}
+#tip[data-tone=warn] svg,#tip[data-tone=warn] span{color:#ffb29d;stroke:#ffb29d}
+#guides{margin-left:auto;font-size:3.65cqw;width:10.3cqw;color:#c1cddb}
+#guides[aria-pressed=true]{color:var(--mint);border-color:#8df7ceaa}
+#dashboard{
+ --deck:min(73cqw,36.5cqh);--instruments:min(17cqw,8.9cqh);--wheel:min(52cqw,calc(var(--deck) - var(--instruments) - 2.6cqw));
+ height:calc(var(--deck) + var(--bottom));margin-top:-4.85cqw;position:relative;flex-shrink:0;
+ background:#182535;border-top:2px solid #3e5166;
+ border-radius:6.5cqw 6.5cqw 0 0;padding-bottom:var(--bottom);isolation:isolate;
+}
+.instrument{height:var(--instruments);padding:1.1cqw 4cqw 0;display:grid;grid-template-columns:1fr 46cqw 1fr;align-items:center;position:relative}
+.instrument:after{content:"";position:absolute;inset:auto 4cqw 0;height:1px;background:#304052}
+.speed{display:flex;align-items:baseline;gap:1.05cqw;justify-self:start;padding-left:.3cqw;font:600 3cqw/1 Arial,sans-serif;color:#b8c8da}
+#speed{font-size:min(8cqw,4.7cqh);font-weight:700;letter-spacing:-.04em;color:#fff;font-variant-numeric:tabular-nums}
+#gears,#locks{display:flex;align-items:stretch;border-radius:3.35cqw;background:#0d1624;padding:.83cqw}
+#gears{height:min(11.7cqw,6.65cqh)}
+#gears button{flex:1;border-radius:2.5cqw;font:700 min(5.05cqw,3.25cqh)/1 Arial,sans-serif;color:#c9d4e1}
+.switch{font-size:3.38cqw;gap:1.75cqw;justify-self:end;font-weight:600;white-space:nowrap;min-height:10cqw}
+.switch i{position:relative;width:10cqw;height:5.8cqw;display:block;border-radius:6cqw;background:#455266;transition:background .15s}
+.switch i:after{content:"";position:absolute;left:.7cqw;top:.65cqw;width:4.5cqw;aspect-ratio:1;border-radius:50%;
+ background:#fff;transition:transform .15s}
+.switch[aria-checked=true] i{background:#2bd59e}
+.switch[aria-checked=true] i:after{transform:translateX(4.1cqw);background:#fff}
+#controls{height:calc(var(--deck) - var(--instruments));display:grid;grid-template-columns:55% 45%;place-items:center;padding-bottom:1cqw}
+#helm{height:var(--wheel);width:var(--wheel);position:relative;display:grid;place-items:center;
+ border-radius:50%}
+#rim{position:absolute;inset:0;background:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjAwIj4KPGNpcmNsZSBjeD0iMTAwIiBjeT0iMTAwIiByPSI5NiIgZmlsbD0iIzE1MjAyZSIgc3Ryb2tlPSIjNDE1MjY1IiBzdHJva2Utd2lkdGg9IjMiLz4KPGcgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj4KIDxwYXRoIGQ9Ik05OSA5OEwxNyA4OU0xMDEgOThMMTgzIDg5TTEwMCAxMDhWMTg0IiBzdHJva2U9IiM3MDgzOTciIHN0cm9rZS13aWR0aD0iMjEiLz4KIDxwYXRoIGQ9Ik05OSA5NkwxNyA4N00xMDEgOTZMMTgzIDg3TTEwMCAxMDhWMTg0IiBzdHJva2U9IiMzMzQ0NTgiIHN0cm9rZS13aWR0aD0iMTUiLz4KIDxjaXJjbGUgY3g9IjEwMCIgY3k9IjEwMCIgcj0iODUiIHN0cm9rZT0iIzBhMTIxZCIgc3Ryb2tlLXdpZHRoPSIyMyIvPgogPGNpcmNsZSBjeD0iMTAwIiBjeT0iMTAwIiByPSI4MiIgc3Ryb2tlPSIjMjAyYzNhIiBzdHJva2Utd2lkdGg9IjIiLz4KIDxwYXRoIGQ9Ik0zOCA5MEw1MiA5Mk0xNDggOTJMMTYyIDkwIiBzdHJva2U9IiNhOWJiY2MiIHN0cm9rZS13aWR0aD0iMyIvPgo8L2c+CjxwYXRoIGQ9Ik05NCA0SDEwNkwxMDUgMjdIOTVaIiBmaWxsPSIjZmZjZjQyIi8+CjxjaXJjbGUgY3g9IjEwMCIgY3k9IjEwMCIgcj0iNDMiIHN0cm9rZT0iIzBhMTIxZCIgc3Ryb2tlLXdpZHRoPSI0IiBmaWxsPSIjMjczNzQ5Ii8+CjxjaXJjbGUgY3g9IjEwMCIgY3k9IjEwMCIgcj0iMzkiIHN0cm9rZT0iIzU4NmE3YiIgc3Ryb2tlLXdpZHRoPSIxLjUiIGZpbGw9Im5vbmUiLz4KPC9zdmc+Cg==") center/contain no-repeat;will-change:transform;cursor:grab;touch-action:none}
+#rim:active{cursor:grabbing}
+#center{position:absolute;width:38%;height:38%;border-radius:50%;flex-direction:column;gap:.97cqw;color:#fff}
+#center:active{background-color:#fff1}
+.reading{font-family:Arial,sans-serif;line-height:1;font-variant-numeric:tabular-nums;position:relative;display:flex;align-items:baseline;gap:.48cqw}
+#turn{font-size:calc(var(--wheel)*.084);letter-spacing:-.04em}
+.reading small{font-size:calc(var(--wheel)*.052);color:#c7d1da}
+.straighten{font-size:calc(var(--wheel)*.059);line-height:1;font-weight:600;letter-spacing:.09em;color:#ffda70}
+.pedals{width:100%;height:100%;display:flex;justify-content:space-between;align-items:flex-end;padding:0 4.2cqw 0 1cqw;gap:3.35cqw}
+.pedal{position:relative;isolation:isolate;flex:1 0 0;flex-direction:column;justify-content:flex-end;height:96%;padding-bottom:calc(var(--wheel)*.07);gap:calc(var(--wheel)*.079)}
+#brake{flex-grow:1.21}
+.pedal strong{font-size:min(3.65cqw,2.28cqh);font-weight:700;color:#dce5ee;line-height:1.1;letter-spacing:.15em;text-indent:.15em}
+#gas strong{color:#ffcf4f}
+.pedal:active{filter:none;transform:none}
+.pad{width:100%;border-radius:3.3cqw;height:calc(var(--wheel)*.57);background:#c7d4e1;display:grid;place-items:center;position:relative}
+#gas .pad{height:calc(var(--wheel)*.727);background:var(--gold)}
+.pad i{display:block;width:69%;height:56%;background:repeating-linear-gradient(0deg,#586a7c 0 10%,transparent 10% 22.5%);border-radius:.7cqw}
+#gas .pad i{height:73%;width:54%;background:repeating-linear-gradient(90deg,#996518 0 13%,transparent 13% 29%)}
+.pedal.down .pad{transform:translateY(.9cqw) scale(.965);filter:brightness(.78)}
+#brake.down .pad{background:#fc8873}
+#brake.down .pad i{opacity:.6}
+.pedal.down strong{color:#fff}
+#shade{position:absolute;inset:0;z-index:8;display:grid;place-items:center;background:#08111fbf;padding:calc(var(--top) + 3cqw) 6cqw calc(var(--bottom) + 3cqw)}
+.sheet{width:100%;max-height:100%;overflow-y:auto;touch-action:pan-y;padding:5.8cqw;border:1px solid #607286;
+ border-radius:6cqw;background:#1c2b3f;text-align:center;font-size:3.45cqw}
+h1{font-size:6.1cqw;letter-spacing:.04em;margin:0 0 4cqw}
+.stats{display:flex;background:#121d2b;border-radius:3.6cqw;padding:3.6cqw 0;}
+.stats div{flex:1;display:flex;flex-direction:column;gap:1.08cqw;color:#a7b8cc;font-size:3cqw}
+.stats div+div{border-left:1px solid #e0ebff1c}
+.stats b{color:#fff;font:700 5.05cqw/1.1 Arial,sans-serif}
+h2{margin:4cqw 0 2cqw;font-size:3.59cqw;text-align:left}
+#locks button{flex:1;font-weight:600;height:8.8cqw;border-radius:2.3cqw}
+#locks button[aria-pressed=true]{background:#3a4d65;color:var(--gold)}
+.setting,.actions{display:flex;justify-content:space-between;margin-top:2cqw;gap:2.6cqw}
+.help{border-top:1px solid #fafcff24;color:#bdcce0;text-align:left;line-height:1.7;padding-top:1.6cqw;margin-top:2.5cqw}
+.help p{margin:.95cqw 0}
+.help b{color:var(--gold)}
+.keys{font-size:3cqw;color:#a6b9cc}
+@media(pointer:coarse){.keys{display:none}}
+.actions{margin-top:4.8cqw}
+.actions button{background:#354559;flex:1;gap:1.45cqw;height:11.6cqw;border-radius:3cqw;font-size:3.88cqw;font-weight:700}
+.actions svg{width:4.65cqw;height:4.65cqw}
+#go{flex:1.75}
+#best{color:var(--mint);font-weight:600;margin:4.7cqw 0}
+#stars{display:flex;gap:2cqw;align-items:center;justify-content:center;margin:1cqw 0 3.6cqw;color:#526176}
+#stars svg{width:10cqw;height:10cqw;stroke:currentColor;fill:currentColor;stroke-linejoin:round}
+#stars svg.earned{color:var(--gold);}
+#stars svg:nth-child(2){width:13cqw;height:13cqw;transform:translateY(-1.6cqw)}
+</style>
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="resetIcon" viewBox="0 0 24 24"><path d="M3.5 4.8v5.5H9M4 10a8.3 8.3 0 1 1 .65 6.1"/></symbol>
+  <symbol id="pauseIcon" viewBox="0 0 24 24"><g stroke="none" fill="currentColor"><rect x="5.2" y="3.6" width="5" height="16.8" rx="1.6"/><rect x="13.8" y="3.6" width="5" height="16.8" rx="1.6"/></g></symbol>
+  <symbol id="playIcon" viewBox="0 0 24 24"><path fill="currentColor" stroke-width="2.5" d="M6 4.3q0-1.2 1-.6L20 12 7 20.3q-1 .6-1-.6z"/></symbol>
+  <symbol id="pathIcon" viewBox="0 0 24 24"><path d="M2.5 20Q4 7 14 3M21.5 20Q20.5 8 18 5M12 19v-3m.4-4 .85-2.6" /></symbol>
+  <symbol id="bulbIcon" viewBox="0 0 24 24"><path d="M9 17c-.6-3-4-3.4-4-8.1a7 7 0 1 1 14 0c0 4.6-3.4 5-4 8.1zm1.3 4h3.4M9 9a3 3 0 0 1 3-3"/></symbol>
+  <symbol id="checkIcon" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+  <symbol id="starIcon" viewBox="0 0 32 32"><path d="M16 2l4.2 8.8 9.7 1.4-7 6.8 1.6 9.6-8.5-4.5-8.5 4.5L9 19l-7-6.8 9.7-1.4z"/></symbol>
+</svg>
+<main id="game" aria-label="泊车练习场">
+  <div id="street">
+    <canvas id="scene" role="img" aria-label="俯视停车场。驾驶黄色小车，倒入绿色车位。"></canvas>
+    <div class="topbar">
+      <nav aria-label="选择练习场景">
+        <button id="parallel" aria-pressed="true">侧方停车</button>
+        <button id="bay" aria-pressed="false">倒车入库</button>
+      </nav>
+      <button class="circle" id="reset" aria-label="重新开始" title="重新开始"><svg><use href="#resetIcon"/></svg></button>
+      <button class="circle" id="pause" aria-label="暂停与设置" title="暂停与设置"><svg><use href="#pauseIcon"/></svg></button>
+    </div>
+    <div class="lower">
+      <div id="tip" role="status"><svg><use href="#bulbIcon"/></svg><span id="advice"></span></div>
+      <button id="guides" class="circle" aria-pressed="true" aria-label="显示行驶轨迹" title="行驶轨迹"><svg><use href="#pathIcon"/></svg></button>
+    </div>
+    <div id="flash"></div>
+  </div>
+  <section id="dashboard" aria-label="车辆控制">
+    <div class="instrument">
+      <div class="speed"><output id="speed">0</output><span>km/h</span></div>
+      <div id="gears" role="group" aria-label="挡位">
+        <button data-gear="P" aria-label="P 驻车" aria-pressed="true">P</button>
+        <button data-gear="R" aria-label="R 倒车" aria-pressed="false">R</button>
+        <button data-gear="N" aria-label="N 空挡" aria-pressed="false">N</button>
+        <button data-gear="D" aria-label="D 前进" aria-pressed="false">D</button>
+      </div>
+      <button id="idle" class="switch" role="switch" aria-checked="false"><span>怠速</span><i></i></button>
+    </div>
+    <div id="controls">
+      <div id="helm" role="group" aria-label="拖动方向盘转向">
+        <div id="rim" role="slider" aria-label="方向盘角度" aria-valuemin="-900" aria-valuemax="900" aria-valuenow="0" tabindex="0"></div>
+        <button id="center" aria-label="方向盘回正" title="点按回正">
+          <span class="reading"><b id="turn">0.00</b><small>圈</small></span>
+          <span class="straighten">回正</span>
+        </button>
+      </div>
+      <div class="pedals">
+        <button id="brake" class="pedal"><span class="pad"><i></i></span><strong>刹车</strong></button>
+        <button id="gas" class="pedal"><span class="pad"><i></i></span><strong>油门</strong></button>
+      </div>
+    </div>
+  </section>
+  <div id="shade" hidden>
+    <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="heading">
+      <div id="stars" hidden><svg><use href="#starIcon"/></svg><svg><use href="#starIcon"/></svg><svg><use href="#starIcon"/></svg></div>
+      <h1 id="heading">已暂停</h1>
+      <div class="stats">
+        <div><b id="clock"></b><span>用时</span></div>
+        <div><b id="hitCount"></b><span>碰撞</span></div>
+        <div><b id="yaw"></b><span>车身偏角</span></div>
+      </div>
+      <div id="settings">
+        <h2>方向盘行程</h2>
+        <div id="locks" role="group" aria-label="方向盘行程">
+          <button aria-pressed="true" data-lock="900">单侧 2.5 圈</button>
+          <button aria-pressed="false" data-lock="450">左右共 2.5 圈</button>
+        </div>
+        <div class="setting">
+          <button id="coach" class="switch" role="switch" aria-checked="true"><span>操作提示</span><i></i></button>
+          <button id="sound" class="switch" role="switch" aria-checked="false"><span>游戏音效</span><i></i></button>
+        </div>
+        <div class="help">
+          <p><b>R</b> 倒车　<b>D</b> 前进　<b>N</b> 滑行　<b>P</b> 驻车</p>
+          <p>拖动轮缘转向，松手保持角度，点圆心回正。打开怠速后，R、D 挡松刹车就会慢行。</p>
+          <p>车身完全入位，摆正后挂 P 挡即可过关。</p>
+          <p class="keys">方向键转向、加速和刹车，P R N D 换挡，C 回正，I 切换怠速，Esc 暂停。</p>
+        </div>
+      </div>
+      <p id="best" hidden></p>
+      <div class="actions">
+        <button id="replay"><svg><use href="#resetIcon"/></svg>重来</button>
+        <button id="go"><svg><use href="#playIcon"/></svg><span>继续练习</span></button>
+      </div>
+    </section>
+  </div>
+</main>
+<script>
+/* Game geometry in metres. The rear axle is the reference point.
+   Headings increase clockwise, zero is up. */
+const Drive = (() => {
+  const PI = Math.PI, DEG = PI / 180, RADIUS = 3.5, BASE = 2.5, HALF = BASE / 2;
+  const LOCK = Math.atan(BASE/RADIUS), TRACK = .86, LENGTH = 4.12, WIDTH = 1.8;
+  const TIRE={w:.34,h:.76}, CREEP=.50, STOP=.095;
+  const clamp = (x,lo,hi) => Math.min(hi,Math.max(lo,x));
+  const wrap = a => Math.atan2(Math.sin(a),Math.cos(a));
+  function point(p,right,front) {
+    const c=Math.cos(p.a), s=Math.sin(p.a);
+    return {x:p.x+c*right+s*front, y:p.y+s*right-c*front, a:p.a};
+  }
+  const center = p => point(p,0,HALF);
+  const axle = p => point(p,0,-HALF);
+  function curvature(steer) {return Math.tan(steer*LOCK)/BASE}
+  function wheelAngle(steer,side) {
+    const k=curvature(steer);
+    return Math.atan2(k*BASE,1-side*TRACK*k);
+  }
+  // Constant-curvature integration, also used for the reversing guides.
+  function travel(p,distance,steer) {
+    const k=curvature(steer), next=p.a+k*distance;
+    if(Math.abs(k)<1e-7) return point(p,0,distance);
+    return {x:p.x+(Math.cos(p.a)-Math.cos(next))/k,
+            y:p.y+(Math.sin(p.a)-Math.sin(next))/k, a:wrap(next)};
+  }
+  function box(x,y,w,h,a=0) {return {x,y,w,h,a}}
+  function parts(p,steer=0) {
+    const shapes=[hull(p)];
+    for(const side of [-1,1])for(const front of [0,1]) {
+      const q=point(p,side*TRACK,front*BASE);
+      shapes.push(box(q.x,q.y,TIRE.w,TIRE.h,p.a+(front?wheelAngle(steer,side):0)));
+    }
+    return shapes;
+  }
+  // Project the oriented rectangle onto the road axes.
+  function fits(b,x0,x1,y0,y1) {
+    const c=Math.abs(Math.cos(b.a)),s=Math.abs(Math.sin(b.a));
+    const dx=(b.w*c+b.h*s)/2,dy=(b.h*c+b.w*s)/2;
+    return b.x-dx>=x0 && b.x+dx<=x1 && b.y-dy>=y0 && b.y+dy<=y1;
+  }
+  function corners(b) {
+    return [-1,1].flatMap(i=>[-1,1].map(j=>point(b,i*b.w/2,j*b.h/2)));
+  }
+  function hull(p) {
+    const c=center(p);
+    return box(c.x,c.y,WIDTH,LENGTH,c.a);
+  }
+  // Separating-axis test for two oriented rectangles.
+  function overlap(b,t) {
+    const x=b.x-t.x,y=b.y-t.y, c=Math.abs(Math.cos(b.a-t.a)),s=Math.abs(Math.sin(b.a-t.a));
+    function apart(u,v) {
+      const co=Math.cos(u.a),si=Math.sin(u.a);
+      return 2*Math.abs(x*co+y*si)>=u.w+c*v.w+s*v.h ||
+             2*Math.abs(x*si-y*co)>=u.h+c*v.h+s*v.w;
+    }
+    return !(apart(b,t)||apart(t,b));
+  }
+  const offset=3.25, turn=Math.acos(1-offset/(2*RADIUS));
+  function level(id) {
+    const cars=[];
+    const park=(x,y,paint,a=0,h=4.14,style=0)=>cars.push({...box(x,y,1.88,h,a),paint,style});
+    let goal, start, road, steps;
+    if (id===0) {
+      goal=box(0,0,3.00,6.54);
+      start={x:-offset,y:-2*RADIUS*Math.sin(turn),a:0};
+      road={left:-8.66,right:1.64,top:-13.6,bottom:11.6};
+      park(0,-5.96,'coral',0,4.26,1);
+      park(0,5.97,'blue',0,4.34,2);
+      park(0,11.25,'silver',0,4.05,0);
+      steps=[[-RADIUS*turn,1],[-RADIUS*turn,-1]];
+    } else {
+      goal=box(0,0,3.12,5.56);
+      start={x:RADIUS+HALF,y:-5.44,a:PI/2};
+      road={left:-6.24,right:9.36,top:-10.94,bottom:2.98};
+      park(-3.12,0,'blue',0,4.26,2);
+      park(3.12,.05,'coral',PI,4.08,1);
+      park(6.24,0,'silver',0,4.22,2);
+      steps=[[-PI/2*RADIUS,1],[start.y+RADIUS-HALF,0]];
+    }
+    return {id,goal,road,cars,start:axle(start),steps};
+  }
+  function collide(l,p,steer=0) {
+    const r=l.road;
+    for(const b of parts(p,steer)) {
+      if(!fits(b,r.left,r.right,r.top,r.bottom))return 'curb';
+      for(const t of l.cars)if(overlap(b,t))return 'car';
+    }
+    return '';
+  }
+  function steerTo(s,target) {
+    target=clamp(target,-1,1);
+    const diff=target-s.steer,n=Math.ceil(Math.abs(diff)/.06);
+    let accepted=s.steer;
+    // The inner front tire must have room to turn even at a standstill.
+    for(let i=1;i<=n;i++) {
+      const v=i===n?target:s.steer+diff*i/n;
+      if(collide(s.l,s.p,v))break;
+      accepted=v;
+    }
+    s.steer=accepted;
+    return accepted;
+  }
+  function aim(l,p,steer=0) {
+    const b=hull(p),g=l.goal;
+    const angle=Math.abs(wrap(b.a-g.a))/DEG;
+    const inside=parts(p,steer).every(q=>fits(q,g.x-g.w/2,g.x+g.w/2,g.y-g.h/2,g.y+g.h/2));
+    return {inside,angle,x:b.x-g.x,y:b.y-g.y,ready:inside&&angle<=8};
+  }
+  function make(id=0) {
+    const l=level(id);
+    return {l,p:{...l.start},steer:0,gear:'P',speed:0,idle:false,hits:0,time:0,
+            started:false,won:false,blocked:0,distance:0,lastHit:-10,pressure:0,throttle:0};
+  }
+  function shift(s,g) {
+    if(!['P','R','N','D'].includes(g))return false;
+    if(s.won||s.gear===g)return true;
+    const dir=g==='D'?1:g==='R'?-1:0;
+    if(g!=='N'&&Math.abs(s.speed)>STOP&&s.speed*dir<=0)return false;
+    if(g==='P'||s.speed*dir<0)s.speed=0;
+    if(dir!==s.blocked)s.blocked=0;
+    s.gear=g;s.throttle=0;
+    if(dir)s.started=true;
+    if(g==='P'&&aim(s.l,s.p,s.steer).ready)s.won=true;
+    return true;
+  }
+  const approach=(x,y,step)=>x+clamp(y-x,-step,step);
+  // Fixed 120 Hz low-speed dynamics. Pedals ramp up, the brake takes
+  // precedence, and neutral has only rolling resistance. Units are SI.
+  function step(s,dt,gas,brake) {
+    if(s.won)return;
+    if(s.started)s.time+=dt;
+    const dir=s.gear==='D'?1:s.gear==='R'?-1:0;
+    const v0=s.speed,v=Math.abs(v0);
+    s.pressure=brake?Math.min(1,s.pressure+dt/.105):0;
+    s.throttle=gas&&dir&&!brake?Math.min(1,s.throttle+dt/.16):0;
+    if(s.gear==='P')s.speed=0;
+    else if(brake)s.speed=approach(v0,0,(1+4.4*s.pressure)*dt);
+    else if(!dir)s.speed=approach(v0,0,(.19+.044*v)*dt);
+    else {
+      const top=dir>0?2.22:1.67;
+      const target=gas?top:(s.idle?CREEP:0);
+      const accel=v>target?.56+.49*(v-target):gas?s.throttle*(1.68-.44*v):.88;
+      s.speed=approach(v0,dir*target,accel*dt);
+    }
+    const ds=(v0+s.speed)*.5*dt;
+    if(!ds)return;
+    const p=travel(s.p,ds,s.steer);
+    const hit=collide(s.l,p,s.steer);
+    if(!hit) {
+      s.blocked=0;s.p=p;s.distance+=Math.abs(ds);return;
+    }
+    // Resolve contact to better than a millimetre along the actual arc.
+    let clear=0,blocked=ds;
+    for(let i=0;i<6;i++) {
+      const mid=(clear+blocked)/2;
+      if(collide(s.l,travel(s.p,mid,s.steer),s.steer))blocked=mid;
+      else clear=mid;
+    }
+    s.p=travel(s.p,clear,s.steer);s.distance+=Math.abs(clear);
+    const first=s.blocked!==Math.sign(ds)&&s.time-s.lastHit>.48;
+    s.blocked=Math.sign(ds);s.speed=0;s.throttle=0;
+    if(first){s.hits++;s.lastHit=s.time;return hit}
+  }
+  return {PI,DEG,BASE,HALF,TRACK,TIRE,LENGTH,WIDTH,RADIUS,STOP,CREEP,clamp,wrap,point,center,axle,
+          travel,wheelAngle,level,collide,aim,make,shift,step,steerTo,approach,corners,hull,parts};
+})();
+if(typeof module!=='undefined'&&module.exports)module.exports=Drive;
+</script>
+<script>
+const Cars=(()=>{
+  const {BASE,TRACK,TIRE,WIDTH,LENGTH,wheelAngle,center}=Drive;
+  const paint={sun:'#ffcc37',coral:'#fa7560',blue:'#5c9de3',silver:'#c3cfdb'};
+  function draw(g,p,color,style,height=LENGTH,steer=0,brake=false,reverse=false) {
+    const player=color==='sun', w=player?WIDTH:1.88,b=height/2;
+    function rect(x,y,a,h,r,c) {
+      g.fillStyle=c;g.beginPath();g.roundRect(x,y,a,h,r);g.fill();
+    }
+    g.save();g.translate(p.x,p.y);g.rotate(p.a);
+    rect(-w/2+.1,-b+.13,w,height,.36,'#15233352');
+    rect(-w/2-.025,-b-.025,w+.05,height+.05,.39,'#1c2c3b');
+    rect(-w/2,-b,w,height,.36,paint[color]);
+    if(player)for(const x of [-.165,.045])rect(x,-b,.12,height,.03,'#fff7d8');
+    // The dark windshield and white lights mark the nose.
+    rect(-.73,-1.14,1.46,.79,.19,'#243e54');
+    rect(-.65,-1.06,1.3,.11,.05,'#50718a');
+    rect(-.70,.67,1.4,.73,.18,'#21364b');
+    for(const i of [-1,1]) {
+      rect(i*(w/2-.135)-.055,-.33,.11,.95,.05,'#294154');
+      rect(i*.955-.11,-.65,.22,.16,.07,paint[color]);
+      rect(i*.51-.178,-b+.1,.356,.13,.064,'#fffee8');
+      rect(i*.54-.21,b-.27,.42,.17,.055,brake?'#ff221d':'#bb3742');
+      if(brake)rect(i*.54-.175,b-.24,.35,.082,.04,'#ffaaa1');
+      if(reverse)rect(i*.263-.072,b-.27,.144,.17,.025,'#fff');
+      if(player)for(const front of [true,false]){
+        g.save();g.translate(i*TRACK,front?-BASE/2:BASE/2);
+        if(front)g.rotate(wheelAngle(steer,i));
+        rect(-TIRE.w/2,-TIRE.h/2,TIRE.w,TIRE.h,.075,'#091421');
+        rect(-.037,-TIRE.h*.35,.074,TIRE.h*.7,.035,'#708192');
+        g.restore();
+      }
+    }
+    g.restore();
+  }
+  return {draw,player:(g,s,b)=>draw(g,center(s.p),'sun',0,LENGTH,s.steer,b,s.gear==='R')};
+})();
+</script>
+<script>
+/* Flat, metre-based drawing. No textures, asset downloads or animation loop. */
+function Street(canvas) {
+  const {PI,point,center,travel,clamp,aim,collide}=Drive;
+  const g=canvas.getContext('2d',{alpha:false}),hud=document.querySelector('.topbar');
+  let w,h,visible,scale,tx,ty,hudY,pixel;
+  function fill(x,y,a,b,c){g.fillStyle=c;g.fillRect(x,y,a,b)}
+  function tile(x,y,a,b,r,c){g.fillStyle=c;g.beginPath();g.roundRect(x,y,a,b,r);g.fill()}
+  function disk(x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,2*PI);g.fill()}
+  function line(x,y,u,v,c,t){
+    g.beginPath();g.moveTo(x,y);g.lineTo(u,v);g.lineWidth=t;g.strokeStyle=c;g.stroke();
+  }
+  function tree(x,y,r) {
+    disk(x+.14,y+.2,r,'#1b514d44');disk(x,y,r,'#31896f');
+    disk(x-.2,y-.22,.77*r,'#56b88a');
+  }
+  function arrow(x,y,a) {
+    g.save();g.translate(x,y);g.rotate(a);g.lineWidth=.165;
+    g.strokeStyle='#c0cbd2';g.lineCap='round';g.lineJoin='round';
+    g.beginPath();g.moveTo(0,.72);g.lineTo(0,-.72);
+    g.moveTo(-.41,-.25);g.lineTo(0,-.72);g.lineTo(.41,-.25);g.stroke();g.restore();
+  }
+  function ground(l) {
+    const {left:x,top:y,bottom,right}=l.road, a=right-x,b=bottom-y;
+    const white='#dae5e9',gold='#ffcd58';
+    fill(x-1.65,y-1.65,a+3.3,b+3.3,'#d7dedb');
+    fill(x-.18,y-.18,a+.36,b+.36,'#eff3ed');
+    fill(x,y,a,b,'#465565');
+    if(!l.id) {
+      for(let i=-12;i<12;i+=1.44) {
+        fill(x-1.65,i,1.47,.036,'#becac8');fill(right+.18,i,1.47,.036,'#becac8');
+      }
+      for(let i=-11.65;i<11;i+=2.58)fill(-5.27,i,.135,1.41,gold);
+      fill(x+.32,y+.15,.078,b-.3,gold);
+      for(let i=-8.12;i<1.2;i+=1.04)fill(i,-11.92,.5,1.79,'#b9c7cc');
+      for(const j of [-8.92,3.27]) {
+        fill(-1.555,j,.1,5.65,white);
+        fill(-1.555,j,2.99,.10,white);fill(-1.555,j+5.55,2.99,.10,white);
+      }
+      arrow(-6.94,-2.8,PI);arrow(-3.24,3.62,0);
+      for(const j of [-11.8,-5.14,1.72,8.04])tree(x-1.95,j,1.32);
+      for(const j of [-9.04,-1.98,5.31,11.78])tree(right+1.91,j,1.31);
+    }else{
+      for(let i=-4.68;i<8;i+=3.12){
+        fill(i-.058,-2.82,.116,5.65,white);fill(i-.25,-2.83,.5,.12,white);
+      }
+      fill(-4.68,2.70,12.48,.115,white);
+      for(const j of [-3.12,0,3.12,6.24]) for(const side of [-1,1])
+        tile(j+.69*side-.39,2.38,.78,.17,.037,gold);
+      for(let i=x;i<right-.9;i+=2.74)fill(i,-7.82,1.45,.12,gold);
+      arrow(-2.73,-5.28,PI/2);if(hudY<ty-10.34*scale)arrow(3.24,-9.38,-PI/2);
+      for(const i of [-5.06,.71,6.85]) {
+        tree(i,y-1.8,1.37);tree(i+.68,bottom+1.83,1.26);
+      }
+      tree(x-1.84,-4.68,1.46);tree(right+1.85,-2.68,1.46);
+    }
+    for(const c of l.cars)Cars.draw(g,c,c.paint,c.style,c.h);
+  }
+  function fit(l) {
+    const rect=canvas.getBoundingClientRect();
+    w=rect.width;h=rect.height;pixel=Math.min(devicePixelRatio||1,2.5);
+    canvas.width=Math.round(w*pixel);canvas.height=Math.round(h*pixel);
+    visible=h-.0485*w;
+    hudY=hud.getBoundingClientRect().bottom-rect.top+5;
+    const room=visible-hudY;
+    if(!l.id){
+      scale=Math.min(w/13.66,room/15.33);
+      tx=.49*w+3.16*scale;ty=hudY+8.97*scale+Math.max(0,room-scale*15.33)*.35;
+    }else{
+      scale=Math.min(w/13.54,(room-.15*w)/10.65);
+      tx=.5*w-1.67*scale;ty=Math.min(hudY+room*.5+2.24*scale,visible-.15*w-2.78*scale);
+    }
+
+  }
+  function target(t,ok) {
+    const a=t.w/2,b=t.h/2;
+    g.save();g.translate(t.x,t.y);
+    tile(-a,-b,t.w,t.h,.11,ok?'#32cf9966':'#22c99a35');
+    g.lineJoin='round';
+    g.lineWidth=.088;g.strokeStyle='#74ffd1';g.setLineDash([.32,.22]);g.strokeRect(-a,-b,t.w,t.h);g.setLineDash([]);
+    for(const i of [-1,1])for(const j of [-1,1]) {
+      g.beginPath();g.moveTo((a-.56)*i,b*j);g.lineTo(a*i,b*j);g.lineTo(a*i,(b-.6)*j);
+      g.strokeStyle='#7fffcc';g.lineWidth=.185;g.lineCap='round';g.stroke();
+    }
+    g.fillStyle='#89ffd5';g.textAlign='center';g.textBaseline='middle';g.font='800 1.75px Arial, sans-serif';g.fillText('P',0,.09);
+    g.restore();
+  }
+  function suggestion(l) {
+    let p=l.start;
+    g.save();g.beginPath();g.moveTo(p.x,p.y);
+    for(const [length,s] of l.steps){
+      for(let j=1;j<=44;j++){
+        const q=travel(p,length*j/44,s);
+        if(q.y<-1.04)g.lineTo(q.x,q.y);
+      }
+      p=travel(p,length,s);
+    }
+    g.setLineDash([.23,.23]);g.lineCap='round';g.strokeStyle='#effff097';g.lineWidth=.096;g.stroke();
+    g.restore();
+  }
+  function guide(s){
+    const dir=s.gear==='D'||(s.gear==='N'&&s.speed>0)?1:-1;
+    const front=Drive.HALF+dir*Drive.LENGTH/2,pairs=[];
+    let blocked=false;
+    for(let i=0;i<=48;i++){
+      const p=travel(s.p,dir*i*.11,s.steer);
+      pairs.push([point(p,-1.03,front),point(p,1.03,front)]);
+      if(collide(s.l,p,s.steer)){blocked=true;break}
+    }
+    g.save();g.beginPath();
+    for(const [a] of pairs)g.lineTo(a.x,a.y);
+    for(let i=pairs.length-1;i>=0;i--){const b=pairs[i][1];g.lineTo(b.x,b.y)}
+    g.closePath();g.fillStyle='#92ffe710';g.fill();
+    g.setLineDash([.26,.16]);g.lineWidth=.071;g.lineCap='round';
+    for(let k=0;k<2;k++){
+      g.beginPath();
+      for(const pair of pairs)g.lineTo(pair[k].x,pair[k].y);
+      g.strokeStyle='#edfff7df';g.stroke();
+    }
+    g.setLineDash([]);
+    for(const i of [8,21,pairs.length-1]){
+      if(!pairs[i])continue;
+      const [a,b]=pairs[i],end=i===pairs.length-1;
+      const color=end?(blocked?'#ff725c':'#74e9bc'):i===8?'#ff9a6f':'#ffe376';
+      for(const [q,z] of [[a,b],[b,a]])line(q.x,q.y,q.x+(z.x-q.x)*(end?.5:.143),q.y+(z.y-q.y)*(end?.5:.143),color,.076);
+    }
+    g.restore();
+  }
+  function draw(s,brake,guides) {
+    const p=center(s.p),l=s.l;
+    // Keep controls clear of the player, including when driving off the nominal line.
+    const x=clamp(tx,(2.33-p.x)*scale,w-(2.33+p.x)*scale);
+    const y=clamp(ty,hudY+(2.22-p.y)*scale,visible-.13*w-(2.19+p.y)*scale);
+    g.setTransform(pixel,0,0,pixel,0,0);
+    g.fillStyle='#93d2ae';g.fillRect(0,0,w,h);
+    g.translate(x,y);g.scale(scale,scale);
+    ground(l);
+    target(l.goal,aim(l,s.p,s.steer).ready);
+    if(guides){
+      if(!s.started&&s.steer===0)suggestion(l);
+      else if(s.gear!=='P'||!s.started)guide(s);
+    }
+    Cars.player(g,s,brake);
+    if(!s.started) {
+      const top=p.y-(l.id?1.83:2.67);
+      g.fillStyle='#ffcf42';g.beginPath();g.moveTo(p.x-.38,top-.18);
+      g.lineTo(p.x+.38,top-.18);g.lineTo(p.x,top+.24);g.closePath();g.fill();
+    }
+  }
+  return {fit,draw};
+}
+</script>
+<script>
+(() => {
+  'use strict';
+  const $=id=>document.getElementById(id);
+  const {DEG,STOP,clamp,wrap,aim,step,shift,steerTo,approach,make}=Drive;
+  const world=new Street($('scene'));
+  const gears=[...document.querySelectorAll('[data-gear]')],locks=[...document.querySelectorAll('[data-lock]')];
+  const modes=[$('parallel'),$('bay')];
+  let s=make(), paused=false, wheel=0, homing=false, previous=0, frame=null, ticking=false;
+  let accumulator=0, timerStart=null,elapsed=0,noteTimer=0;
+  const fixed=1/120;
+  // Sleep when nothing is changing. A tap, drag, key or resize wakes the view.
+  function wake(){
+    if(paused||ticking||frame!==null)return;
+    previous=performance.now();frame=requestAnimationFrame(tick);
+  }
+  let gas=false,brake=false,drag=null, notification=null, noteUntil=0, pivot=false;
+  const pedals=new Map(),keys=new Set();
+  const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem('park.v1.'+key))??fallback}catch{return fallback}};
+  const save=(key,v)=>{try{localStorage.setItem('park.v1.'+key,JSON.stringify(v))}catch{}};
+  let lock=read('lock',900)===450?450:900;
+  const options={guides:read('guides',true),coach:read('coach',true),sound:read('sound',false)};
+  const fmt=t=>String(Math.min(999,Math.floor(t/60))).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0');
+  const text=(node,str)=>{if(node.textContent!==str)node.textContent=str};
+  const attr=(node,key,val)=>{if(node.getAttribute(key)!==String(val))node.setAttribute(key,val)};
+  function bindOptions() {
+    for(const k of ['sound','coach'])attr($(k),'aria-checked',options[k]);
+    attr($('guides'),'aria-pressed',options.guides);
+    attr($('idle'),'aria-checked',s.idle);
+    attr($('rim'),'aria-valuemin',-lock);attr($('rim'),'aria-valuemax',lock);
+    for(const el of locks)attr(el,'aria-pressed',Number(el.dataset.lock)===lock);
+    for(const el of gears)attr(el,'aria-pressed',s.gear===el.dataset.gear);
+    modes.forEach((el,i)=>attr(el,'aria-pressed',s.l.id===i));
+  }
+  let ac;
+  function audioStart(){
+    if(!options.sound)return;
+    try{
+      if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();
+      if(ac.state==='suspended')ac.resume().catch(()=>{});
+    }catch{}
+  }
+  function sound(f=540,d=.078,delay=0,v=.04) {
+    if(!options.sound||!ac||ac.state!=='running')return;
+    const t=ac.currentTime+delay,osc=ac.createOscillator(),gain=ac.createGain();
+    osc.type='sine';osc.frequency.value=f;gain.gain.setValueAtTime(.0001,t);
+    gain.gain.exponentialRampToValueAtTime(v,t+.009);gain.gain.exponentialRampToValueAtTime(.0001,t+d);
+    osc.connect(gain).connect(ac.destination);osc.start(t);osc.stop(t+d+.015);
+  }
+  document.addEventListener('pointerdown',audioStart,{capture:true,passive:true});
+  function note(msg,tone='',ms=1500) {
+    notification=[msg,tone];noteUntil=performance.now()+ms;clearTimeout(noteTimer);noteTimer=setTimeout(wake,ms+20);wake();
+  }
+  function advice(a) {
+    const bay=s.l.id===1,angle=s.p.a/DEG,near=Math.abs(a.x)<1.6&&Math.abs(a.y)<3.4;
+    if(a.ready)return Math.abs(s.speed)>STOP?['已入位，踩刹车停稳','ok']:['已入位，挂 P 挡完成停车','ok'];
+    if(s.blocked)return [s.blocked<0?'挂 D 挡向前调整':'挂 R 挡向后调整','warn'];
+    if(s.gear==='N')return ['空挡滑行，踩刹车可停下'];
+    if(s.gear==='D')return ['向前调整，停稳后挂 R 挡'];
+    if(s.gear==='P'&&!s.started&&s.idle&&s.steer<.98)return ['踩住刹车，向右打满再挂 R 挡'];
+    if(s.gear==='P')return [s.started?'尚未停好，挂 R 或 D 挡调整':'挂 R 挡，倒入绿色车位'];
+    if(s.distance<.5&&s.steer<.98)return ['向右打满 '+(lock/360)+' 圈，再倒车'];
+    if(near&&a.inside&&a.angle>8&&(!pivot||bay||angle>0))return ['车身偏斜，向前调整角度'];
+    if(near&&a.angle<=8&&a.y>.68)return ['倒得太深，挂 D 挡前移'];
+    if(near&&a.angle<=8&&Math.abs(a.x)>.55)return ['车身压线，挂 D 挡重新对齐'];
+    if(!pivot&&s.distance<(bay?6.95:4.8)){
+      const left=bay?angle:angle-s.l.steps[0][0]/Drive.RADIUS/DEG;
+      const stopping=(s.speed*s.speed/10.8+.38*Math.abs(s.speed))/Drive.RADIUS/DEG;
+      if(left<(Math.abs(s.speed)<.1?3.4:stopping)){
+        return [Math.abs(s.speed)>.15?'现在踩刹车，停稳再转向':bay?'点方向盘圆心回正':'向左打满，再继续倒车'];
+      }
+      if(s.steer<.965)return ['向右打满，保持方向'];
+      if(left<stopping+12)return ['慢慢倒车，准备踩刹车'];
+      return [s.idle?'保持右满，松刹车慢倒':'保持右满，轻踩油门倒车'];
+    }
+    if(bay&&Math.abs(angle)<9) {
+      if(Math.abs(s.steer)>.11)return ['点方向盘圆心回正'];
+      return ['直线倒入车位，入位后刹车'];
+    }
+    if(!bay&&angle< -6&&s.distance<8.95){
+      if(s.steer>-.97)return ['向左打满，再继续倒车'];
+      if(angle> -19)return ['车身即将摆正，准备刹车'];
+      return ['保持左满，缓慢倒车'];
+    }
+    if(near&&a.inside&&a.angle>8)return ['车身偏斜，向前调整角度'];
+    if(a.y>1||s.distance>10.5)return ['挂 D 挡前移，重新调整'];
+    if(Math.abs(angle)<9&&Math.abs(a.x)<.5)return ['点圆心回正，直线倒入'];
+    return ['看轨迹调整，必要时挂 D 前移'];
+  }
+  function display(now) {
+    const a=aim(s.l,s.p,s.steer);
+    const temporary=notification&&now<noteUntil&&!a.ready;
+    const [msg,tone='']=temporary?notification:advice(a);
+    const show=options.coach||tone!==''||temporary;
+    $('tip').hidden=!show;
+    if(show){
+      text($('advice'),msg);
+      attr($('tip'),'data-tone',tone);
+      attr($('tip').querySelector('use'),'href',tone==='ok'?'#checkIcon':'#bulbIcon');
+    }
+    const kph=Math.abs(s.speed)*3.6;
+    text($('speed'),kph<.05?'0':kph.toFixed(1));
+    const t=Math.abs(wheel)<1.8?0:wheel;
+    text($('turn'),(t<0?'左 ':t>0?'右 ':'')+(Math.abs(t)/360).toFixed(2));
+    attr($('rim'),'aria-valuenow',Math.round(wheel));
+    attr($('rim'),'aria-valuetext',(t<0?'左转':t>0?'右转':'回正')+(Math.abs(t)/360).toFixed(2)+' 圈');
+    const rot='rotate('+wheel.toFixed(2)+'deg)';
+    if($('rim').style.transform!==rot)$('rim').style.transform=rot;
+    world.draw(s,brake,options.guides);
+  }
+  function fit(){world.fit(s.l);display(performance.now())}
+  function setWheel(val){
+    const before=wheel;
+    const wanted=clamp(val,-lock,lock)/lock;
+    wheel=steerTo(s,wanted)*lock;
+    if(Math.abs(wanted-s.steer)>1e-6){
+      homing=false;note('轮胎已贴近障碍，请先移车','warn',850);
+    }
+    wake();
+    if(Math.abs(wheel)===lock&&Math.abs(before)<lock)sound(230,.09);
+  }
+  function straighten(){if(paused)return;homing=true;drag=null;sound(750);wake()}
+  function refreshPedals() {
+    gas=keys.has('ArrowUp')||keys.has('w')||[...pedals.values()].includes('gas');
+    brake=keys.has('ArrowDown')||keys.has('s')||keys.has(' ')||[...pedals.values()].includes('brake');
+    $('gas').classList.toggle('down',gas);$('brake').classList.toggle('down',brake);
+    wake();
+  }
+  function clearHands(){
+    keys.clear();pedals.clear();drag=null;homing=false;refreshPedals();
+  }
+  function pause(result=false) {
+    if(paused)return;
+    paused=true;clearHands();display(performance.now());
+    if(timerStart!==null)elapsed+=(performance.now()-timerStart)*.001;
+    timerStart=null;
+    const a=aim(s.l,s.p,s.steer);
+    $('heading').textContent=result?'停车成功':'已暂停';
+    $('clock').textContent=fmt(elapsed);$('hitCount').textContent=s.hits+' 次';$('yaw').textContent=a.angle.toFixed(1)+'°';
+    $('stars').hidden=$('best').hidden=!result;$('settings').hidden=result;
+    $('go').querySelector('span').textContent=result?(s.l.id?'练侧方停车':'练倒车入库'):'继续练习';
+    if(result){
+      const stars=s.hits?1:(a.angle<=5&&Math.abs(a.x)<.28&&Math.abs(a.y)<.48)?3:2;
+      [...$('stars').children].forEach((e,i)=>e.classList.toggle('earned',stars>i));
+      const best=read('best'+s.l.id,null);
+      const record=!best||best.stars<stars||(best.stars===stars&&elapsed<best.time);
+      const top=record?{stars,time:elapsed}:best;save('best'+s.l.id,top);
+      $('best').textContent=(record?'新纪录！':'最佳成绩　')+top.stars+' 星　'+fmt(top.time);
+      [523,659,784,1046].forEach((v,i)=>sound(v,.37,.11*i,.07));
+    }
+    $('shade').hidden=false;$('dashboard').inert=$('street').inert=true;
+    $('go').focus({preventScroll:true});
+  }
+  function resume() {
+    paused=false;previous=performance.now();if(s.started)timerStart=previous;wake();
+    $('shade').hidden=true;$('street').inert=$('dashboard').inert=false;
+    $('go').blur();
+  }
+  function start(id) {
+    const same=id===s.l.id,idle=s.idle;
+    clearHands();s=make(id);s.idle=idle;wheel=0;pivot=false;accumulator=0;elapsed=0;timerStart=null;
+    resume();notification=null;bindOptions();sound(440);
+    if(!same)fit();else display(performance.now());
+  }
+  function select(gear) {
+    if(paused)return;
+    if(!shift(s,gear)){note('请先踩刹车停稳，再换挡','warn',1100);sound(184);return}
+    if(s.started&&timerStart===null)timerStart=performance.now();
+    notification=null;bindOptions();wake();
+    if(s.won)pause(true);else sound(gear==='R'?595:480);
+  }
+  function idle() {
+    if(paused)return;
+    s.idle=!s.idle;bindOptions();sound(s.idle?685:344);
+    note(s.idle?'怠速已开，R / D 挡松刹车慢行':'怠速已关，踩油门行驶','',1250);
+  }
+  for(const el of gears)el.onclick=()=>select(el.dataset.gear);
+  modes.forEach((el,i)=>el.onclick=()=>{if(i!==s.l.id)start(i)});
+  $('reset').onclick=$('replay').onclick=()=>start(s.l.id);
+  $('idle').onclick=idle;$('pause').onclick=()=>pause();
+  $('go').onclick=()=>s.won?start(1-s.l.id):resume();
+  $('center').onclick=straighten;
+  for(const el of locks)el.onclick=()=>{
+    lock=Number(el.dataset.lock);setWheel(s.steer*lock);save('lock',lock);bindOptions();sound();
+  };
+  for(const k of Object.keys(options))$(k).onclick=()=>{
+    options[k]=!options[k];save(k,options[k]);bindOptions();wake();
+    if(k==='sound')audioStart();
+    sound();
+    if(k==='guides')note(options.guides?'行驶轨迹已开启':'行驶轨迹已关闭','',850);
+  };
+  // A second touch does not produce a compatibility click on every browser.
+  // Handle its release independently, e.g. brake held with the other thumb.
+  for(const control of [...gears,$('center'),$('idle')]){
+    let handledAt=-1000;
+    control.addEventListener('pointerup',e=>{
+      if(e.pointerType!=='touch'||e.isPrimary||paused)return;
+      const r=control.getBoundingClientRect();
+      if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)return;
+      e.preventDefault();handledAt=performance.now();control.onclick();
+    });
+    control.addEventListener('click',e=>{
+      if(e.detail&&performance.now()-handledAt<330)e.stopImmediatePropagation();
+    },true);
+  }
+  const rim=$('rim');
+  function direction(e) {
+    const x=e.clientX-drag.x,y=e.clientY-drag.y;
+    return x*x+y*y<drag.min2?null:Math.atan2(y,x);
+  }
+  rim.addEventListener('pointerdown',e=>{
+    if(paused||drag||e.button!==0)return;
+    e.preventDefault();
+    const r=$('helm').getBoundingClientRect();
+    drag={id:e.pointerId,x:r.left+r.width/2,y:r.top+r.height/2,min2:(r.width*.105)**2};
+    drag.last=direction(e);homing=false;
+    rim.setPointerCapture(e.pointerId);
+  });
+  rim.addEventListener('pointermove',e=>{
+    if(e.pointerId!==drag?.id||paused)return;
+    const a=direction(e);
+    if(a!==null&&drag.last!==null)setWheel(wheel+wrap(a-drag.last)/DEG);
+    drag.last=a;
+  });
+  rim.addEventListener('wheel',e=>{
+    if(paused)return;e.preventDefault();homing=false;
+    setWheel(wheel+clamp(e.deltaY,-120,120));
+  },{passive:false});
+  for(const k of ['gas','brake'])$(k).addEventListener('pointerdown',e=>{
+    if(paused||e.button!==0)return;
+    e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);
+    pedals.set(e.pointerId,k);refreshPedals();pedalTip(k);
+  });
+  function pedalTip(k){
+    if(k==='gas'&&s.gear==='P')note('先挂 R 或 D 挡，再踩油门','warn',1250);
+    if(k==='gas'&&s.gear==='N')note('空挡没有动力，先挂 R 或 D 挡','warn',1200);
+    if(k==='brake')notification=null;
+  }
+  function release(e) {
+    if(e.pointerId===drag?.id){
+      drag=null;if(Math.abs(wheel)<5)setWheel(0);
+    }
+    if(pedals.delete(e.pointerId))refreshPedals();
+  }
+  for(const k of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(k,release,true);
+  document.addEventListener('contextmenu',e=>e.preventDefault());
+  const normalize=e=>e.key.length===1?e.key.toLowerCase():e.key;
+  window.addEventListener('keydown',e=>{
+    if(e.ctrlKey||e.metaKey||e.altKey)return;
+    const k=normalize(e);
+    if(k==='Escape'&&!e.repeat&&!s.won){paused?resume():pause();return}
+    if(paused)return;
+    if(!['ArrowUp','ArrowDown','ArrowRight','ArrowLeft',' ','w','s','p','r','n','d','c','i'].includes(k))return;
+    e.preventDefault();if(e.repeat)return;
+    audioStart();keys.add(k);refreshPedals();
+    if(k==='ArrowRight'||k==='ArrowLeft')homing=false;
+    if('prnd'.includes(k))select(k.toUpperCase());
+    if(k==='i')idle();if(k==='c')straighten();
+    if(k==='ArrowUp'||k==='w')pedalTip('gas');
+  });
+  window.addEventListener('keyup',e=>{if(keys.delete(normalize(e)))refreshPedals()});
+  function away(){clearHands();if(!paused&&s.started)pause()}
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)away()});
+  window.addEventListener('blur',away);
+  window.addEventListener('pagehide',away);
+  function tick(now) {
+    frame=null;
+    if(paused)return;
+    ticking=true;
+    accumulator+=clamp((now-previous)*.001,0,.1);previous=now;
+    const key=Number(keys.has('ArrowRight'))-Number(keys.has('ArrowLeft'));
+    let limited=false;
+    while(accumulator>=fixed) {
+      accumulator-=fixed;
+      if(key&&!drag){
+        const from=wheel;setWheel(wheel+key*lock*.88*fixed);
+        limited=wheel===from;
+      }
+      if(homing){setWheel(approach(wheel,0,lock*2.65*fixed));if(wheel===0)homing=false}
+      const hit=step(s,fixed,gas,brake);
+      if(hit) {
+        note(hit==='curb'?'碰到路沿，请换挡调整':'碰到车辆，请换挡调整','warn',1300);
+        sound(118,.21,0,.1);
+        $('street').classList.remove('hit');void $('street').offsetWidth;$('street').classList.add('hit');
+      }
+      if(!pivot&&s.gear==='R'&&s.distance>1) {
+        const turn=s.p.a/DEG;
+        if((s.l.id&&turn<12&&s.steer<.5)||(!s.l.id&&turn< -41&&s.steer<-.2))pivot=true;
+      }
+    }
+    display(now);ticking=false;
+    const driven=(s.gear==='R'||s.gear==='D')&&!brake&&!s.blocked&&(gas||s.idle);
+    if(s.speed||driven||homing||(key&&!drag&&!limited))frame=requestAnimationFrame(tick);
+    else accumulator=0;
+  }
+  let fitFrame;
+  const resize=()=>{cancelAnimationFrame(fitFrame);fitFrame=requestAnimationFrame(fit)};
+  new ResizeObserver(resize).observe($('street'));
+  window.addEventListener('resize',resize);
+  bindOptions();fit();
+})();
+</script>
+</body>
+</html>
