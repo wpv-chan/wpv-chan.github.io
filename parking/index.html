@@ -159,7 +159,7 @@ h2{margin:4cqw 0 2cqw;font-size:3.59cqw;text-align:left}
     <div id="exam"><output id="seconds">120 s</output><button id="hand" aria-pressed="false">拉手刹</button></div>
     <div class="lower">
       <div id="tip" role="status"><svg><use href="#bulbIcon"/></svg><span id="advice"></span></div>
-      <button id="guides" class="circle" aria-pressed="true" aria-label="显示行驶轨迹" title="行驶轨迹"><svg><use href="#pathIcon"/></svg></button>
+      <button id="guides" class="circle" aria-pressed="true" aria-label="显示轮心轨迹" title="轮心轨迹"><svg><use href="#pathIcon"/></svg></button>
     </div>
     <div id="flash"></div>
   </div>
@@ -210,7 +210,7 @@ h2{margin:4cqw 0 2cqw;font-size:3.59cqw;text-align:left}
         <div class="help">
           <p><b>R</b> 倒车　<b>D</b> 前进　<b>N</b> 滑行　<b>P</b> 驻车</p>
           <p>拖动轮缘转向，松手保持角度，点圆心回正。打开怠速后，R、D 挡松刹车就会慢行。</p>
-          <p>黄线触碰即停，换反向挡退出。直角库后轮压薄荷绿确认线，停车拉起再松开手刹，挂 D 挡向右出库。侧方练习停稳挂 P 挡。</p>
+          <p>青点为后轮中心，倒车虚线表示后轮轨迹，车尾仍会外摆。黄线触碰即停，换反向挡退出。直角库后轮压薄荷绿确认线，停车拉起再松开手刹，挂 D 挡向右出库。侧方练习停稳挂 P 挡。</p>
           <p class="spec">韩国二类普通 · 直角库 3 × 4.8 m，通道 3.5 m，限时 120 秒。侧方 2 × 6 m 为附加练习。车辆参考 Accent，长 4.37 m，宽 1.705 m，轴距 2.57 m。</p>
           <p class="keys">方向键转向、加速和刹车，P R N D 换挡，C 回正，I 切换怠速，Esc 暂停。</p>
         </div>
@@ -251,11 +251,16 @@ const Drive = (() => {
             y:p.y+(Math.sin(p.a)-Math.sin(next))/k, a:wrap(next)};
   }
   function box(x,y,w,h,a=0) {return {x,y,w,h,a}}
+  // One source for the tire positions in world coordinates.
+  function wheelCenter(p,side,front=false) {
+    return point(p,side*(front?TRACK:REAR),front?BASE:0);
+  }
   function parts(p,steer=0) {
     const shapes=[hull(p)];
     for(const side of [-1,1])for(const front of [0,1]) {
-      const q=point(p,side*(front?TRACK:REAR),front*BASE);
-      shapes.push(box(q.x,q.y,TIRE.w,TIRE.h,p.a+(front?wheelAngle(steer,side):0)));
+      const q=wheelCenter(p,side,front);
+      const tire=box(q.x,q.y,TIRE.w,TIRE.h,p.a+(front?wheelAngle(steer,side):0));
+      tire.rear=!front;shapes.push(tire);
     }
     return shapes;
   }
@@ -346,7 +351,7 @@ const Drive = (() => {
     const b=hull(p),g=l.goal;
     const angle=Math.abs(wrap(b.a-g.a))/DEG;
     const inside=parts(p,steer).every(q=>fits(q,g.x-g.w/2,g.x+g.w/2,g.y-g.h/2,g.y+g.h/2));
-    const confirmed=!l.id||[-1,1].every(i=>Math.abs(point(p,i*REAR,0).y-1.4)<=.10+.07);
+    const confirmed=!l.id||[-1,1].every(i=>Math.abs(wheelCenter(p,i).y-1.4)<=.10+.07);
     return {inside,confirmed,angle,x:b.x-g.x,y:b.y-g.y,ready:inside&&confirmed&&angle<=8};
   }
   function make(id=0) {
@@ -417,15 +422,15 @@ const Drive = (() => {
     if(first){s.hits++;s.lastHit=s.time;return hit}
   }
   return {PI,DEG,BASE,HALF,TRACK,REAR,TIRE,LENGTH,WIDTH,RADIUS,STOP,CREEP,clamp,wrap,point,center,axle,
-          travel,wheelAngle,level,collide,aim,make,shift,step,handbrake,steerTo,approach,corners,hull,parts};
+          travel,wheelCenter,wheelAngle,level,collide,aim,make,shift,step,handbrake,steerTo,approach,corners,hull,parts};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=Drive;
 </script>
 <script>
 const Cars=(()=>{
-  const {BASE,TRACK,REAR,TIRE,WIDTH,LENGTH,wheelAngle,center}=Drive;
+  const {WIDTH,LENGTH,center,parts}=Drive;
   const paint={sun:'#ffcc37',coral:'#fa7560',blue:'#5c9de3',silver:'#c3cfdb'};
-  function draw(g,p,color,style,height=LENGTH,steer=0,brake=false,reverse=false) {
+  function draw(g,p,color,style,height=LENGTH,brake=false,reverse=false) {
     const player=color==='sun', w=WIDTH,b=height/2;
     function rect(x,y,a,h,r,c) {
       g.fillStyle=c;g.beginPath();g.roundRect(x,y,a,h,r);g.fill();
@@ -446,23 +451,33 @@ const Cars=(()=>{
       rect(i*.54-.21,b-.27,.42,.17,.055,brake?'#ff221d':'#bb3742');
       if(brake)rect(i*.54-.175,b-.24,.35,.082,.04,'#ffaaa1');
       if(reverse)rect(i*.263-.072,b-.27,.144,.17,.025,'#fff');
-      if(player)for(const front of [true,false]){
-        g.save();g.translate(i*(front?TRACK:REAR),front?-BASE/2:BASE/2);
-        if(front)g.rotate(wheelAngle(steer,i));
-        rect(-TIRE.w/2,-TIRE.h/2,TIRE.w,TIRE.h,.075,'#091421');
-        rect(-.037,-TIRE.h*.35,.074,TIRE.h*.7,.035,'#708192');
-        g.restore();
-      }
     }
     g.restore();
   }
-  return {draw,player:(g,s,b)=>draw(g,center(s.p),'sun',0,LENGTH,s.steer,b,s.gear==='R')};
+  function player(g,s,brake,guides) {
+    draw(g,center(s.p),'sun',0,LENGTH,brake,s.gear==='R');
+    // Use the actual collision shapes, including the individual steering angles.
+    const shapes=parts(s.p,s.steer);
+    for(let k=1;k<shapes.length;k++){
+      const q=shapes[k];
+      g.save();g.translate(q.x,q.y);g.rotate(q.a);
+      g.beginPath();g.roundRect(-q.w/2,-q.h/2,q.w,q.h,.065);
+      g.fillStyle='#091421';g.fill();
+      g.fillStyle='#8193a5';g.fillRect(-.032,-q.h*.36,.064,q.h*.72);
+      if(guides&&q.rear){
+        g.beginPath();g.arc(0,0,.084,0,2*Math.PI);
+        g.fillStyle='#64f7e2';g.fill();g.strokeStyle='#081727';g.lineWidth=.032;g.stroke();
+      }
+      g.restore();
+    }
+  }
+  return {draw,player};
 })();
 </script>
 <script>
 /* Flat, metre-based drawing. No textures, asset downloads or animation loop. */
 function Street(canvas) {
-  const {PI,point,center,travel,clamp,aim,collide}=Drive;
+  const {PI,wheelCenter,center,travel,clamp,aim,collide}=Drive;
   const g=canvas.getContext('2d',{alpha:false}),hud=document.querySelector('.topbar');
   let w,h,visible,scale,tx,ty,hudY,pixel;
   function fill(x,y,a,b,c){g.fillStyle=c;g.fillRect(x,y,a,b)}
@@ -508,8 +523,8 @@ function Street(canvas) {
       scale=Math.min(w/10.8,room/13.4);
       tx=.5*w+2.33*scale;ty=hudY+7.65*scale+Math.max(0,room-scale*13.4)*.35;
     }else{
-      scale=Math.min(w/12.6,(room-.27*w)/9.1);
-      tx=.5*w;ty=hudY+(room-.03*w)*.5+1.75*scale;
+      scale=Math.min(w/13.35,(room-.27*w)/9.1);
+      tx=.5*w-1.64*scale;ty=hudY+(room-.03*w)*.5+1.75*scale;
     }
 
   }
@@ -534,49 +549,56 @@ function Street(canvas) {
     g.setLineDash([.23,.23]);g.lineCap='round';g.strokeStyle='#effff097';g.lineWidth=.096;g.stroke();
     g.restore();
   }
-  function guide(s){
+  function guide(s,overlay=false){
     const dir=(!s.started&&s.l.id)||s.gear==='D'||(s.gear==='N'&&s.speed>0)?1:-1;
-    const front=Drive.HALF+dir*Drive.LENGTH/2,pairs=[];
+    const pairs=[];
     let blocked=false;
-    for(let i=0;i<=48;i++){
-      const p=travel(s.p,dir*i*.11,s.steer);
-      pairs.push([point(p,-Drive.WIDTH/2,front),point(p,Drive.WIDTH/2,front)]);
-      if(collide(s.l,p,s.steer)){blocked=true;break}
+    for(let i=0;i<=(overlay?22:88);i++){
+      const d=i*.06;
+      let p=travel(s.p,dir*d,s.steer);
+      if(collide(s.l,p,s.steer)){
+        let lo=Math.max(0,d-.06),hi=d;
+        for(let j=0;j<9;j++){
+          const m=(lo+hi)/2;
+          if(collide(s.l,travel(s.p,dir*m,s.steer),s.steer))hi=m;else lo=m;
+        }
+        p=travel(s.p,dir*lo,s.steer);blocked=true;
+      }
+      pairs.push([wheelCenter(p,-1,dir>0),wheelCenter(p,1,dir>0)]);
+      if(blocked)break;
     }
-    g.save();g.beginPath();
-    for(const [a] of pairs)g.lineTo(a.x,a.y);
-    for(let i=pairs.length-1;i>=0;i--){const b=pairs[i][1];g.lineTo(b.x,b.y)}
-    g.closePath();g.fillStyle='#92ffe710';g.fill();
-    g.setLineDash([.26,.16]);g.lineWidth=.071;g.lineCap='round';
+    g.save();if(overlay)g.globalAlpha=.72;g.setLineDash([.18,.13]);g.lineWidth=.068;g.lineCap='round';
     for(let k=0;k<2;k++){
       g.beginPath();
       for(const pair of pairs)g.lineTo(pair[k].x,pair[k].y);
-      g.strokeStyle='#edfff7df';g.stroke();
+      g.strokeStyle=dir<0?'#92fff0':'#edfff7df';g.stroke();
     }
     g.setLineDash([]);
-    for(const i of [8,21,pairs.length-1]){
-      if(!pairs[i])continue;
-      const [a,b]=pairs[i],end=i===pairs.length-1;
-      const color=end?(blocked?'#ff725c':'#74e9bc'):i===8?'#ff9a6f':'#ffe376';
-      for(const [q,z] of [[a,b],[b,a]])line(q.x,q.y,q.x+(z.x-q.x)*(end?.5:.143),q.y+(z.y-q.y)*(end?.5:.143),color,.076);
-    }
+    if(!overlay)for(const q of pairs[pairs.length-1])disk(q.x,q.y,.086,blocked?'#ff725c':'#74e9bc');
     g.restore();
   }
   function draw(s,brake,guides) {
     const p=center(s.p),l=s.l;
     // Keep controls clear of the player, including when driving off the nominal line.
-    const x=clamp(l.id?tx-clamp(p.x*.55,-.4,5)*scale:tx,(2.33-p.x)*scale,w-(2.33+p.x)*scale);
+    const x=clamp(tx,(2.33-p.x)*scale,w-(2.33+p.x)*scale);
     const y=clamp(ty,hudY+(2.22-p.y)*scale,visible-.13*w-(2.19+p.y)*scale);
     g.setTransform(pixel,0,0,pixel,0,0);
     g.fillStyle='#93d2ae';g.fillRect(0,0,w,h);
     g.translate(x,y);g.scale(scale,scale);
     ground(l);
     target(l,aim(l,s.p,s.steer).ready,s.blocked&&s.contact==="line");
+    const tracks=guides&&(s.gear!=='P'||!s.started);
     if(guides){
       if(!s.started&&s.steer===0)suggestion(l);
-      else if(s.gear!=='P'||!s.started)guide(s);
+      else if(tracks)guide(s);
     }
-    Cars.player(g,s,brake);
+    Cars.player(g,s,brake,guides);
+    if(guides&&(s.gear==='R'||(s.gear==='N'&&s.speed<0))){
+      // Keep the wheel path visible through the rear overhang.
+      g.save();g.translate(p.x,p.y);g.rotate(p.a);
+      g.beginPath();g.rect(-Drive.WIDTH/2,-Drive.LENGTH/2,Drive.WIDTH,Drive.LENGTH);g.clip();
+      g.rotate(-p.a);g.translate(-p.x,-p.y);guide(s,true);g.restore();
+    }
     if(!s.started) {
       const top=p.y-(l.id?1.83:2.67);
       g.fillStyle='#ffcf42';g.beginPath();g.moveTo(p.x-.38,top-.18);
