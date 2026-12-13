@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#192432">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>泊车练习场 · 侧方停车与倒车入库</title>
+<title>韩国场考 · 直角停车与侧方练习</title>
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMTAwIDEwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjEwMCIgaGVpZ2h0PSIxMDAiIGZpbGw9IiMxNzIzMzUiIHJ4PSIyMiIvPgo8cmVjdCB4PSIyMiIgeT0iMTYiIHdpZHRoPSI1NiIgaGVpZ2h0PSI2OCIgcng9IjkiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzY1ZWZiYSIgc3Ryb2tlLWRhc2hhcnJheT0iMTMgNyIgc3Ryb2tlLXdpZHRoPSI0Ii8+CjxwYXRoIGQ9Ik00MSA2OVYzMmgxMWExMSAxMSAwIDAgMSAwIDIySDQxIiBzdHJva2U9IiNmZmNhMzciIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSI4Ii8+Cjwvc3ZnPgo=" type="image/svg+xml">
 <style>
 :root{color-scheme:dark;--gold:#ffcc37;--mint:#64f0bc;--paper:#edf4ff;--ink:#17202d;
@@ -124,6 +124,15 @@ h2{margin:4cqw 0 2cqw;font-size:3.59cqw;text-align:left}
 #stars svg{width:10cqw;height:10cqw;stroke:currentColor;fill:currentColor;stroke-linejoin:round}
 #stars svg.earned{color:var(--gold);}
 #stars svg:nth-child(2){width:13cqw;height:13cqw;transform:translateY(-1.6cqw)}
+
+#exam{position:absolute;top:calc(var(--top) + 17cqw);left:3.6cqw;right:3.6cqw;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+#seconds,#hand{background:#182638;color:#fff;font-size:3.45cqw;font-weight:700;border-radius:3cqw;padding:1.7cqw 3cqw;font-variant-numeric:tabular-nums}
+#hand{pointer-events:auto;color:var(--gold);height:10cqw}
+#hand[aria-pressed=true]{background:#ba3933;color:white}
+#seconds.late{color:#ff8065}
+.spec{font-size:3.05cqw}
+#shade{touch-action:pan-y}
+.sheet{min-height:0}
 </style>
 </head>
 <body>
@@ -141,12 +150,13 @@ h2{margin:4cqw 0 2cqw;font-size:3.59cqw;text-align:left}
     <canvas id="scene" role="img" aria-label="俯视停车场。驾驶黄色小车，倒入绿色车位。"></canvas>
     <div class="topbar">
       <nav aria-label="选择练习场景">
-        <button id="parallel" aria-pressed="true">侧方停车</button>
-        <button id="bay" aria-pressed="false">倒车入库</button>
+        <button id="parallel" aria-pressed="false">侧方练习</button>
+        <button id="bay" aria-pressed="true">直角入库</button>
       </nav>
       <button class="circle" id="reset" aria-label="重新开始" title="重新开始"><svg><use href="#resetIcon"/></svg></button>
       <button class="circle" id="pause" aria-label="暂停与设置" title="暂停与设置"><svg><use href="#pauseIcon"/></svg></button>
     </div>
+    <div id="exam"><output id="seconds">120 s</output><button id="hand" aria-pressed="false">拉手刹</button></div>
     <div class="lower">
       <div id="tip" role="status"><svg><use href="#bulbIcon"/></svg><span id="advice"></span></div>
       <button id="guides" class="circle" aria-pressed="true" aria-label="显示行驶轨迹" title="行驶轨迹"><svg><use href="#pathIcon"/></svg></button>
@@ -184,7 +194,7 @@ h2{margin:4cqw 0 2cqw;font-size:3.59cqw;text-align:left}
       <h1 id="heading">已暂停</h1>
       <div class="stats">
         <div><b id="clock"></b><span>用时</span></div>
-        <div><b id="hitCount"></b><span>碰撞</span></div>
+        <div><b id="hitCount"></b><span>触线 / 碰撞</span></div>
         <div><b id="yaw"></b><span>车身偏角</span></div>
       </div>
       <div id="settings">
@@ -200,7 +210,8 @@ h2{margin:4cqw 0 2cqw;font-size:3.59cqw;text-align:left}
         <div class="help">
           <p><b>R</b> 倒车　<b>D</b> 前进　<b>N</b> 滑行　<b>P</b> 驻车</p>
           <p>拖动轮缘转向，松手保持角度，点圆心回正。打开怠速后，R、D 挡松刹车就会慢行。</p>
-          <p>车身完全入位，摆正后挂 P 挡即可过关。</p>
+          <p>黄线触碰即停，换反向挡退出。直角库后轮压薄荷绿确认线，停车拉起再松开手刹，挂 D 挡向右出库。侧方练习停稳挂 P 挡。</p>
+          <p class="spec">韩国二类普通 · 直角库 3 × 4.8 m，通道 3.5 m，限时 120 秒。侧方 2 × 6 m 为附加练习。车辆参考 Accent，长 4.37 m，宽 1.705 m，轴距 2.57 m。</p>
           <p class="keys">方向键转向、加速和刹车，P R N D 换挡，C 回正，I 切换怠速，Esc 暂停。</p>
         </div>
       </div>
@@ -216,9 +227,9 @@ h2{margin:4cqw 0 2cqw;font-size:3.59cqw;text-align:left}
 /* Game geometry in metres. The rear axle is the reference point.
    Headings increase clockwise, zero is up. */
 const Drive = (() => {
-  const PI = Math.PI, DEG = PI / 180, RADIUS = 3.5, BASE = 2.5, HALF = BASE / 2;
-  const LOCK = Math.atan(BASE/RADIUS), TRACK = .86, LENGTH = 4.12, WIDTH = 1.8;
-  const TIRE={w:.34,h:.76}, CREEP=.50, STOP=.095;
+  const PI = Math.PI, DEG = PI / 180, RADIUS = 3.5, BASE = 2.57, HALF = BASE / 2;
+  const LOCK = Math.atan(BASE/RADIUS), TRACK = .748, REAR=.7505, LENGTH = 4.37, WIDTH = 1.705;
+  const TIRE={w:.175,h:.626}, CREEP=.50, STOP=.095;
   const clamp = (x,lo,hi) => Math.min(hi,Math.max(lo,x));
   const wrap = a => Math.atan2(Math.sin(a),Math.cos(a));
   function point(p,right,front) {
@@ -243,7 +254,7 @@ const Drive = (() => {
   function parts(p,steer=0) {
     const shapes=[hull(p)];
     for(const side of [-1,1])for(const front of [0,1]) {
-      const q=point(p,side*TRACK,front*BASE);
+      const q=point(p,side*(front?TRACK:REAR),front*BASE);
       shapes.push(box(q.x,q.y,TIRE.w,TIRE.h,p.a+(front?wheelAngle(steer,side):0)));
     }
     return shapes;
@@ -271,34 +282,49 @@ const Drive = (() => {
     }
     return !(apart(b,t)||apart(t,b));
   }
-  const offset=3.25, turn=Math.acos(1-offset/(2*RADIUS));
+  // Korea Road Traffic Act Enforcement Rule, Annex 23, ordinary licence.
+  // Yellow paint is 10 cm wide. The mint rear-wheel checkpoint is traversable.
+  const offset=2.65, turn=Math.acos(1-offset/(2*RADIUS));
   function level(id) {
-    const cars=[];
-    const park=(x,y,paint,a=0,h=4.14,style=0)=>cars.push({...box(x,y,1.88,h,a),paint,style});
-    let goal, start, road, steps;
-    if (id===0) {
-      goal=box(0,0,3.00,6.54);
-      start={x:-offset,y:-2*RADIUS*Math.sin(turn),a:0};
-      road={left:-8.66,right:1.64,top:-13.6,bottom:11.6};
-      park(0,-5.96,'coral',0,4.26,1);
-      park(0,5.97,'blue',0,4.34,2);
-      park(0,11.25,'silver',0,4.05,0);
-      steps=[[-RADIUS*turn,1],[-RADIUS*turn,-1]];
-    } else {
-      goal=box(0,0,3.12,5.56);
-      start={x:RADIUS+HALF,y:-5.44,a:PI/2};
-      road={left:-6.24,right:9.36,top:-10.94,bottom:2.98};
-      park(-3.12,0,'blue',0,4.26,2);
-      park(3.12,.05,'coral',PI,4.08,1);
-      park(6.24,0,'silver',0,4.22,2);
-      steps=[[-PI/2*RADIUS,1],[start.y+RADIUS-HALF,0]];
+    const cars=[], lines=[];
+    function edge(x,y,u,v) {
+      const a=Math.atan2(v-y,u-x);
+      lines.push(box((x+u)/2,(y+v)/2,Math.hypot(u-x,v-y)+.004,.10,a));
     }
-    return {id,goal,road,cars,start:axle(start),steps};
+    let goal,start,road,steps;
+    if(!id){
+      goal=box(0,0,2,6);
+      start={x:-offset-.02,y:1-2*RADIUS*Math.sin(turn),a:0};
+      road={left:-6.25,right:1.45,top:-13.6,bottom:11.6};
+      edge(-1,-3,1,-3);edge(1,-3,1,3);edge(1,3,-1,3);
+      edge(-5.87,-13.6,-5.87,11.6);
+      for(const y of [-5.64,5.64])cars.push({...box(0,y,WIDTH,LENGTH),paint:y<0?'coral':'blue'});
+      steps=[[-RADIUS*turn,1],[-RADIUS*(turn-.16),-1],[RADIUS*.16,1]];
+    }else{
+      goal=box(0,0,3,4.8);
+      start={x:-3+HALF,y:-3.61,a:PI/2};
+      road={left:-8,right:9,top:-6.45,bottom:3};
+      edge(-8,-5.9,9,-5.9);edge(-1.5,2.4,1.5,2.4);
+      for(const sign of [-1,1]){
+        edge(sign<0?-8:9,-2.4,sign*2.5,-2.4);
+        edge(sign*1.5,-1.4,sign*1.5,2.4);
+        for(let i=0;i<20;i++){
+          const a=i*PI/40,b=(i+1)*PI/40;
+          edge(sign*(2.5-Math.cos(a)),-1.4-Math.sin(a),sign*(2.5-Math.cos(b)),-1.4-Math.sin(b));
+        }
+      }
+      steps=[[6.25,0],[-PI/2*RADIUS,1],[start.y+RADIUS-HALF,0]];
+    }
+    return {id,goal,road,cars,lines,start:axle(start),steps};
   }
   function collide(l,p,steer=0) {
     const r=l.road;
     for(const b of parts(p,steer)) {
       if(!fits(b,r.left,r.right,r.top,r.bottom))return 'curb';
+      for(const t of l.lines){
+        if(t.w<.2 && (Math.abs(t.x-b.x)>2.5||Math.abs(t.y-b.y)>2.5))continue;
+        if(overlap(b,t))return 'line';
+      }
       for(const t of l.cars)if(overlap(b,t))return 'car';
     }
     return '';
@@ -320,7 +346,8 @@ const Drive = (() => {
     const b=hull(p),g=l.goal;
     const angle=Math.abs(wrap(b.a-g.a))/DEG;
     const inside=parts(p,steer).every(q=>fits(q,g.x-g.w/2,g.x+g.w/2,g.y-g.h/2,g.y+g.h/2));
-    return {inside,angle,x:b.x-g.x,y:b.y-g.y,ready:inside&&angle<=8};
+    const confirmed=!l.id||[-1,1].every(i=>Math.abs(point(p,i*REAR,0).y-1.4)<=.10+.07);
+    return {inside,confirmed,angle,x:b.x-g.x,y:b.y-g.y,ready:inside&&confirmed&&angle<=8};
   }
   function make(id=0) {
     const l=level(id);
@@ -333,17 +360,25 @@ const Drive = (() => {
     const dir=g==='D'?1:g==='R'?-1:0;
     if(g!=='N'&&Math.abs(s.speed)>STOP&&s.speed*dir<=0)return false;
     if(g==='P'||s.speed*dir<0)s.speed=0;
-    if(dir!==s.blocked)s.blocked=0;
+    if(dir===-s.blocked)s.blocked=0;
     s.gear=g;s.throttle=0;
     if(dir)s.started=true;
-    if(g==='P'&&aim(s.l,s.p,s.steer).ready)s.won=true;
+    if(!s.l.id&&g==='P'&&aim(s.l,s.p,s.steer).ready)s.won=true;
+    return true;
+  }
+  function handbrake(s) {
+    if(!s.l.id||Math.abs(s.speed)>STOP)return false;
+    s.speed=0;s.hand=!s.hand;
+    if(s.hand&&aim(s.l,s.p,s.steer).ready&&s.reversed)s.checked=true,s.parked=aim(s.l,s.p,s.steer);
+    if(!s.hand&&s.checked)s.cleared=true;
     return true;
   }
   const approach=(x,y,step)=>x+clamp(y-x,-step,step);
   // Fixed 120 Hz low-speed dynamics. Pedals ramp up, the brake takes
   // precedence, and neutral has only rolling resistance. Units are SI.
   function step(s,dt,gas,brake) {
-    if(s.won)return;
+    if(s.won||s.hand)return;
+    if(s.blocked&&s.gear===(s.blocked>0?'D':'R'))return;
     if(s.started)s.time+=dt;
     const dir=s.gear==='D'?1:s.gear==='R'?-1:0;
     const v0=s.speed,v=Math.abs(v0);
@@ -363,6 +398,10 @@ const Drive = (() => {
     const p=travel(s.p,ds,s.steer);
     const hit=collide(s.l,p,s.steer);
     if(!hit) {
+      if(s.l.id&&s.cleared&&s.gear==='D'&&p.x>4.85&&Math.abs(p.a-PI/2)<.18){
+        s.p=p;s.won=true;s.speed=0;return;
+      }
+      if(s.gear==="R")s.reversed=true;
       s.blocked=0;s.p=p;s.distance+=Math.abs(ds);return;
     }
     // Resolve contact to better than a millimetre along the actual arc.
@@ -374,27 +413,27 @@ const Drive = (() => {
     }
     s.p=travel(s.p,clear,s.steer);s.distance+=Math.abs(clear);
     const first=s.blocked!==Math.sign(ds)&&s.time-s.lastHit>.48;
-    s.blocked=Math.sign(ds);s.speed=0;s.throttle=0;
+    s.contact=hit;s.blocked=Math.sign(ds);s.speed=0;s.throttle=0;
     if(first){s.hits++;s.lastHit=s.time;return hit}
   }
-  return {PI,DEG,BASE,HALF,TRACK,TIRE,LENGTH,WIDTH,RADIUS,STOP,CREEP,clamp,wrap,point,center,axle,
-          travel,wheelAngle,level,collide,aim,make,shift,step,steerTo,approach,corners,hull,parts};
+  return {PI,DEG,BASE,HALF,TRACK,REAR,TIRE,LENGTH,WIDTH,RADIUS,STOP,CREEP,clamp,wrap,point,center,axle,
+          travel,wheelAngle,level,collide,aim,make,shift,step,handbrake,steerTo,approach,corners,hull,parts};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=Drive;
 </script>
 <script>
 const Cars=(()=>{
-  const {BASE,TRACK,TIRE,WIDTH,LENGTH,wheelAngle,center}=Drive;
+  const {BASE,TRACK,REAR,TIRE,WIDTH,LENGTH,wheelAngle,center}=Drive;
   const paint={sun:'#ffcc37',coral:'#fa7560',blue:'#5c9de3',silver:'#c3cfdb'};
   function draw(g,p,color,style,height=LENGTH,steer=0,brake=false,reverse=false) {
-    const player=color==='sun', w=player?WIDTH:1.88,b=height/2;
+    const player=color==='sun', w=WIDTH,b=height/2;
     function rect(x,y,a,h,r,c) {
       g.fillStyle=c;g.beginPath();g.roundRect(x,y,a,h,r);g.fill();
     }
     g.save();g.translate(p.x,p.y);g.rotate(p.a);
-    rect(-w/2+.1,-b+.13,w,height,.36,'#15233352');
-    rect(-w/2-.025,-b-.025,w+.05,height+.05,.39,'#1c2c3b');
-    rect(-w/2,-b,w,height,.36,paint[color]);
+    
+    rect(-w/2-.025,-b-.025,w+.05,height+.05,.16,'#1c2c3b');
+    rect(-w/2,-b,w,height,.14,paint[color]);
     if(player)for(const x of [-.165,.045])rect(x,-b,.12,height,.03,'#fff7d8');
     // The dark windshield and white lights mark the nose.
     rect(-.73,-1.14,1.46,.79,.19,'#243e54');
@@ -402,13 +441,13 @@ const Cars=(()=>{
     rect(-.70,.67,1.4,.73,.18,'#21364b');
     for(const i of [-1,1]) {
       rect(i*(w/2-.135)-.055,-.33,.11,.95,.05,'#294154');
-      rect(i*.955-.11,-.65,.22,.16,.07,paint[color]);
+      
       rect(i*.51-.178,-b+.1,.356,.13,.064,'#fffee8');
       rect(i*.54-.21,b-.27,.42,.17,.055,brake?'#ff221d':'#bb3742');
       if(brake)rect(i*.54-.175,b-.24,.35,.082,.04,'#ffaaa1');
       if(reverse)rect(i*.263-.072,b-.27,.144,.17,.025,'#fff');
       if(player)for(const front of [true,false]){
-        g.save();g.translate(i*TRACK,front?-BASE/2:BASE/2);
+        g.save();g.translate(i*(front?TRACK:REAR),front?-BASE/2:BASE/2);
         if(front)g.rotate(wheelAngle(steer,i));
         rect(-TIRE.w/2,-TIRE.h/2,TIRE.w,TIRE.h,.075,'#091421');
         rect(-.037,-TIRE.h*.35,.074,TIRE.h*.7,.035,'#708192');
@@ -444,37 +483,17 @@ function Street(canvas) {
   }
   function ground(l) {
     const {left:x,top:y,bottom,right}=l.road, a=right-x,b=bottom-y;
-    const white='#dae5e9',gold='#ffcd58';
-    fill(x-1.65,y-1.65,a+3.3,b+3.3,'#d7dedb');
-    fill(x-.18,y-.18,a+.36,b+.36,'#eff3ed');
     fill(x,y,a,b,'#465565');
-    if(!l.id) {
-      for(let i=-12;i<12;i+=1.44) {
-        fill(x-1.65,i,1.47,.036,'#becac8');fill(right+.18,i,1.47,.036,'#becac8');
-      }
-      for(let i=-11.65;i<11;i+=2.58)fill(-5.27,i,.135,1.41,gold);
-      fill(x+.32,y+.15,.078,b-.3,gold);
-      for(let i=-8.12;i<1.2;i+=1.04)fill(i,-11.92,.5,1.79,'#b9c7cc');
-      for(const j of [-8.92,3.27]) {
-        fill(-1.555,j,.1,5.65,white);
-        fill(-1.555,j,2.99,.10,white);fill(-1.555,j+5.55,2.99,.10,white);
-      }
-      arrow(-6.94,-2.8,PI);arrow(-3.24,3.62,0);
-      for(const j of [-11.8,-5.14,1.72,8.04])tree(x-1.95,j,1.32);
-      for(const j of [-9.04,-1.98,5.31,11.78])tree(right+1.91,j,1.31);
+    if(l.id){
+      fill(x,-2.40,-1.5-x,5.4,'#344455');fill(1.5,-2.4,right-1.5,5.4,'#344455');
+      fill(-1.5,-2.4,3,4.8,'#356365');fill(-1.45,1.30,2.9,.2,'#68f4ce');
+      arrow(-4.5,-4.15,PI/2);arrow(7.3,-4.15,PI/2);
+      for(const i of [-5,0,5])tree(i,-8,1.07);
+      g.font='600 .4px sans-serif';g.textAlign='center';g.fillStyle='#b7cad8';
+      g.fillText('3.0 × 4.8 m',0,-.71);g.fillText('后轮确认线',3.02,1.55);
     }else{
-      for(let i=-4.68;i<8;i+=3.12){
-        fill(i-.058,-2.82,.116,5.65,white);fill(i-.25,-2.83,.5,.12,white);
-      }
-      fill(-4.68,2.70,12.48,.115,white);
-      for(const j of [-3.12,0,3.12,6.24]) for(const side of [-1,1])
-        tile(j+.69*side-.39,2.38,.78,.17,.037,gold);
-      for(let i=x;i<right-.9;i+=2.74)fill(i,-7.82,1.45,.12,gold);
-      arrow(-2.73,-5.28,PI/2);if(hudY<ty-10.34*scale)arrow(3.24,-9.38,-PI/2);
-      for(const i of [-5.06,.71,6.85]) {
-        tree(i,y-1.8,1.37);tree(i+.68,bottom+1.83,1.26);
-      }
-      tree(x-1.84,-4.68,1.46);tree(right+1.85,-2.68,1.46);
+      fill(-1,-3,2,6,'#346363');arrow(-4.8,2,0);
+      for(const i of [-9,-3,3,9])tree(-7.65,i,1.15);
     }
     for(const c of l.cars)Cars.draw(g,c,c.paint,c.style,c.h);
   }
@@ -486,26 +505,21 @@ function Street(canvas) {
     hudY=hud.getBoundingClientRect().bottom-rect.top+5;
     const room=visible-hudY;
     if(!l.id){
-      scale=Math.min(w/13.66,room/15.33);
-      tx=.49*w+3.16*scale;ty=hudY+8.97*scale+Math.max(0,room-scale*15.33)*.35;
+      scale=Math.min(w/10.8,room/13.4);
+      tx=.5*w+2.33*scale;ty=hudY+7.65*scale+Math.max(0,room-scale*13.4)*.35;
     }else{
-      scale=Math.min(w/13.54,(room-.15*w)/10.65);
-      tx=.5*w-1.67*scale;ty=Math.min(hudY+room*.5+2.24*scale,visible-.15*w-2.78*scale);
+      scale=Math.min(w/12.6,(room-.27*w)/9.1);
+      tx=.5*w;ty=hudY+(room-.03*w)*.5+1.75*scale;
     }
 
   }
-  function target(t,ok) {
-    const a=t.w/2,b=t.h/2;
-    g.save();g.translate(t.x,t.y);
-    tile(-a,-b,t.w,t.h,.11,ok?'#32cf9966':'#22c99a35');
-    g.lineJoin='round';
-    g.lineWidth=.088;g.strokeStyle='#74ffd1';g.setLineDash([.32,.22]);g.strokeRect(-a,-b,t.w,t.h);g.setLineDash([]);
-    for(const i of [-1,1])for(const j of [-1,1]) {
-      g.beginPath();g.moveTo((a-.56)*i,b*j);g.lineTo(a*i,b*j);g.lineTo(a*i,(b-.6)*j);
-      g.strokeStyle='#7fffcc';g.lineWidth=.185;g.lineCap='round';g.stroke();
+  function target(l,ok,blocked) {
+    for(const t of l.lines) {
+      g.save();g.translate(t.x,t.y);g.rotate(t.a);
+      fill(-t.w/2,-t.h/2,t.w,t.h,blocked?'#ff695e':'#ffcf43');g.restore();
     }
-    g.fillStyle='#89ffd5';g.textAlign='center';g.textBaseline='middle';g.font='800 1.75px Arial, sans-serif';g.fillText('P',0,.09);
-    g.restore();
+    g.fillStyle=ok?'#fff':'#89ffd5';g.textAlign='center';g.textBaseline='middle';
+    g.font='800 1.25px Arial, sans-serif';g.fillText('P',0,.18);
   }
   function suggestion(l) {
     let p=l.start;
@@ -513,7 +527,7 @@ function Street(canvas) {
     for(const [length,s] of l.steps){
       for(let j=1;j<=44;j++){
         const q=travel(p,length*j/44,s);
-        if(q.y<-1.04)g.lineTo(q.x,q.y);
+        if(q.y<-1.34)g.lineTo(q.x,q.y);
       }
       p=travel(p,length,s);
     }
@@ -521,12 +535,12 @@ function Street(canvas) {
     g.restore();
   }
   function guide(s){
-    const dir=s.gear==='D'||(s.gear==='N'&&s.speed>0)?1:-1;
+    const dir=(!s.started&&s.l.id)||s.gear==='D'||(s.gear==='N'&&s.speed>0)?1:-1;
     const front=Drive.HALF+dir*Drive.LENGTH/2,pairs=[];
     let blocked=false;
     for(let i=0;i<=48;i++){
       const p=travel(s.p,dir*i*.11,s.steer);
-      pairs.push([point(p,-1.03,front),point(p,1.03,front)]);
+      pairs.push([point(p,-Drive.WIDTH/2,front),point(p,Drive.WIDTH/2,front)]);
       if(collide(s.l,p,s.steer)){blocked=true;break}
     }
     g.save();g.beginPath();
@@ -551,13 +565,13 @@ function Street(canvas) {
   function draw(s,brake,guides) {
     const p=center(s.p),l=s.l;
     // Keep controls clear of the player, including when driving off the nominal line.
-    const x=clamp(tx,(2.33-p.x)*scale,w-(2.33+p.x)*scale);
+    const x=clamp(l.id?tx-clamp(p.x*.55,-.4,5)*scale:tx,(2.33-p.x)*scale,w-(2.33+p.x)*scale);
     const y=clamp(ty,hudY+(2.22-p.y)*scale,visible-.13*w-(2.19+p.y)*scale);
     g.setTransform(pixel,0,0,pixel,0,0);
     g.fillStyle='#93d2ae';g.fillRect(0,0,w,h);
     g.translate(x,y);g.scale(scale,scale);
     ground(l);
-    target(l.goal,aim(l,s.p,s.steer).ready);
+    target(l,aim(l,s.p,s.steer).ready,s.blocked&&s.contact==="line");
     if(guides){
       if(!s.started&&s.steer===0)suggestion(l);
       else if(s.gear!=='P'||!s.started)guide(s);
@@ -580,7 +594,7 @@ function Street(canvas) {
   const world=new Street($('scene'));
   const gears=[...document.querySelectorAll('[data-gear]')],locks=[...document.querySelectorAll('[data-lock]')];
   const modes=[$('parallel'),$('bay')];
-  let s=make(), paused=false, wheel=0, homing=false, previous=0, frame=null, ticking=false;
+  let s=make(1), paused=false, wheel=0, homing=false, previous=0, frame=null, ticking=false;
   let accumulator=0, timerStart=null,elapsed=0,noteTimer=0;
   const fixed=1/120;
   // Sleep when nothing is changing. A tap, drag, key or resize wakes the view.
@@ -590,14 +604,16 @@ function Street(canvas) {
   }
   let gas=false,brake=false,drag=null, notification=null, noteUntil=0, pivot=false;
   const pedals=new Map(),keys=new Set();
-  const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem('park.v1.'+key))??fallback}catch{return fallback}};
-  const save=(key,v)=>{try{localStorage.setItem('park.v1.'+key,JSON.stringify(v))}catch{}};
+  const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem('park.kr2.'+key))??fallback}catch{return fallback}};
+  const save=(key,v)=>{try{localStorage.setItem('park.kr2.'+key,JSON.stringify(v))}catch{}};
   let lock=read('lock',900)===450?450:900;
   const options={guides:read('guides',true),coach:read('coach',true),sound:read('sound',false)};
   const fmt=t=>String(Math.min(999,Math.floor(t/60))).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0');
   const text=(node,str)=>{if(node.textContent!==str)node.textContent=str};
   const attr=(node,key,val)=>{if(node.getAttribute(key)!==String(val))node.setAttribute(key,val)};
   function bindOptions() {
+    $('exam').hidden=!s.l.id;
+    attr($('hand'),'aria-pressed',!!s.hand);text($('hand'),s.hand?'松手刹':'拉手刹');
     for(const k of ['sound','coach'])attr($(k),'aria-checked',options[k]);
     attr($('guides'),'aria-pressed',options.guides);
     attr($('idle'),'aria-checked',s.idle);
@@ -625,44 +641,58 @@ function Street(canvas) {
   function note(msg,tone='',ms=1500) {
     notification=[msg,tone];noteUntil=performance.now()+ms;clearTimeout(noteTimer);noteTimer=setTimeout(wake,ms+20);wake();
   }
+  const duration=()=>elapsed+(timerStart===null?0:(performance.now()-timerStart)*.001);
+  function clock(){
+    if(!s.l.id)return;
+    const remain=Math.max(0,120-Math.floor(duration()));
+    text($('seconds'),remain?remain+' s':'已超时');
+    $('seconds').classList.toggle('late',remain<=15);
+  }
+  setInterval(()=>{if(timerStart!==null&&s.l.id)clock()},1000);
   function advice(a) {
-    const bay=s.l.id===1,angle=s.p.a/DEG,near=Math.abs(a.x)<1.6&&Math.abs(a.y)<3.4;
-    if(a.ready)return Math.abs(s.speed)>STOP?['已入位，踩刹车停稳','ok']:['已入位，挂 P 挡完成停车','ok'];
-    if(s.blocked)return [s.blocked<0?'挂 D 挡向前调整':'挂 R 挡向后调整','warn'];
+    const angle=s.p.a/DEG, moving=Math.abs(s.speed)>STOP, v=Math.abs(s.speed);
+    const stop=v*v/10.8+.35*v;
+    if(s.blocked)return [(s.contact==='line'?'压线锁止':'碰撞锁止')+(s.blocked<0?'，挂 D 前移':'，挂 R 后退'),'warn'];
+    if(s.hand)return [s.checked?'已确认，请松手刹':'请松手刹，再调整位置','ok'];
     if(s.gear==='N')return ['空挡滑行，踩刹车可停下'];
-    if(s.gear==='D')return ['向前调整，停稳后挂 R 挡'];
-    if(s.gear==='P'&&!s.started&&s.idle&&s.steer<.98)return ['踩住刹车，向右打满再挂 R 挡'];
-    if(s.gear==='P')return [s.started?'尚未停好，挂 R 或 D 挡调整':'挂 R 挡，倒入绿色车位'];
-    if(s.distance<.5&&s.steer<.98)return ['向右打满 '+(lock/360)+' 圈，再倒车'];
-    if(near&&a.inside&&a.angle>8&&(!pivot||bay||angle>0))return ['车身偏斜，向前调整角度'];
-    if(near&&a.angle<=8&&a.y>.68)return ['倒得太深，挂 D 挡前移'];
-    if(near&&a.angle<=8&&Math.abs(a.x)>.55)return ['车身压线，挂 D 挡重新对齐'];
-    if(!pivot&&s.distance<(bay?6.95:4.8)){
-      const left=bay?angle:angle-s.l.steps[0][0]/Drive.RADIUS/DEG;
-      const stopping=(s.speed*s.speed/10.8+.38*Math.abs(s.speed))/Drive.RADIUS/DEG;
-      if(left<(Math.abs(s.speed)<.1?3.4:stopping)){
-        return [Math.abs(s.speed)>.15?'现在踩刹车，停稳再转向':bay?'点方向盘圆心回正':'向左打满，再继续倒车'];
+    if(s.l.id){
+      if(s.cleared){
+        if(s.gear!=='D')return ['踩住刹车，挂 D 挡出库','ok'];
+        if(angle>90-Math.max(1.4,stop/Drive.RADIUS/DEG))return [Math.abs(s.steer)>.025?'点圆心回正，向右驶出':'直行驶离黄线区'];
+        if(angle<8&&s.p.y>-.08){
+          if(s.p.y+.11<=stop&&moving)return ['踩刹车，停稳再向右打满'];
+          if(s.p.y>-.03)return ['回正直行，前移 '+(s.p.y+.11).toFixed(2)+' m'];
+        }
+        return [s.steer<.97?'向右打满，向前出库':'保持右满，车身水平时回正'];
       }
-      if(s.steer<.965)return ['向右打满，保持方向'];
-      if(left<stopping+12)return ['慢慢倒车，准备踩刹车'];
-      return [s.idle?'保持右满，松刹车慢倒':'保持右满，轻踩油门倒车'];
+      if(a.ready&&s.reversed)return [moving?'后轮到线，踩刹车':'踩住刹车，拉手刹','ok'];
+      if(a.inside&&!a.confirmed)return [a.y>.12?'倒得过深，前移微调':'让两后轮对齐绿色确认线'];
+      if(!s.reversed&&s.gear!=='R'){
+        if(s.gear==='P'&&!s.started)return ['挂 D 挡，回正方向直行'];
+        const gap=3.25-s.p.x;
+        if(gap<Math.max(.055,stop))return [moving?'踩刹车，准备挂 R 挡':'向右打满，挂 R 挡倒车'];
+        return ['直行 '+gap.toFixed(2)+' m 后刹车'];
+      }
+      if(s.gear!=='R')return ['调整位置，挂 R 挡倒入'];
+      if(angle>Math.max(1.5,stop/Drive.RADIUS/DEG))return [s.steer<.97?'停稳向右打满，再倒车':'车身转正前刹车 · '+Math.round(angle)+'°'];
+      if(Math.abs(s.steer)>.03)return [moving?'刹车停稳，点圆心回正':'点方向盘圆心回正'];
+      return [s.p.y+stop>1.32?'踩刹车，后轮对准绿线':'直退至后轮接触绿线'];
     }
-    if(bay&&Math.abs(angle)<9) {
-      if(Math.abs(s.steer)>.11)return ['点方向盘圆心回正'];
-      return ['直线倒入车位，入位后刹车'];
+    if(!a.ready&&aim(s.l,s.p,0).ready)return ['踩住刹车，点圆心回正再挂 P'];
+    if(a.ready)return [moving?'入位，踩刹车停稳':'挂 P 挡完成侧方练习','ok'];
+    if(s.gear==='P')return ['右打满，挂 R 挡倒车'];
+    if(s.gear==='D')return [angle< -1?'向右打满，前移摆正':'停稳回正，调整位置'];
+    if(!pivot){
+      if(angle<=-51.58+Math.max(1.3,stop/Drive.RADIUS/DEG))
+        return [moving?'刹车，准备向左打满':'向左打满，继续倒车'];
+      return [s.steer<.97?'向右打满，再缓慢倒车':'右满倒车 · '+Math.round(-angle)+'°'];
     }
-    if(!bay&&angle< -6&&s.distance<8.95){
-      if(s.steer>-.97)return ['向左打满，再继续倒车'];
-      if(angle> -19)return ['车身即将摆正，准备刹车'];
-      return ['保持左满，缓慢倒车'];
-    }
-    if(near&&a.inside&&a.angle>8)return ['车身偏斜，向前调整角度'];
-    if(a.y>1||s.distance>10.5)return ['挂 D 挡前移，重新调整'];
-    if(Math.abs(angle)<9&&Math.abs(a.x)<.5)return ['点圆心回正，直线倒入'];
-    return ['看轨迹调整，必要时挂 D 前移'];
+    if(angle>=-9.2-Math.max(.8,stop/Drive.RADIUS/DEG))return [moving?'踩刹车，准备前移':'挂 D 挡，右打满前移'];
+    return [s.steer>-.97?'向左打满，再倒车':'保持左满，缓慢倒车'];
   }
   function display(now) {
     const a=aim(s.l,s.p,s.steer);
+    clock();
     const temporary=notification&&now<noteUntil&&!a.ready;
     const [msg,tone='']=temporary?notification:advice(a);
     const show=options.coach||tone!==''||temporary;
@@ -708,18 +738,19 @@ function Street(canvas) {
     paused=true;clearHands();display(performance.now());
     if(timerStart!==null)elapsed+=(performance.now()-timerStart)*.001;
     timerStart=null;
-    const a=aim(s.l,s.p,s.steer);
-    $('heading').textContent=result?'停车成功':'已暂停';
+    const a=s.parked||aim(s.l,s.p,s.steer);
+    const late=s.l.id&&elapsed>120;
+    $('heading').textContent=result?(late?'已完成 · 超时':s.hits?'已完成 · 有触碰':'停车成功'):'已暂停';
     $('clock').textContent=fmt(elapsed);$('hitCount').textContent=s.hits+' 次';$('yaw').textContent=a.angle.toFixed(1)+'°';
     $('stars').hidden=$('best').hidden=!result;$('settings').hidden=result;
     $('go').querySelector('span').textContent=result?(s.l.id?'练侧方停车':'练倒车入库'):'继续练习';
     if(result){
-      const stars=s.hits?1:(a.angle<=5&&Math.abs(a.x)<.28&&Math.abs(a.y)<.48)?3:2;
+      const stars=late?0:s.hits?1:(a.angle<=5&&Math.abs(a.x)<.28&&Math.abs(a.y)<.48)?3:2;
       [...$('stars').children].forEach((e,i)=>e.classList.toggle('earned',stars>i));
       const best=read('best'+s.l.id,null);
-      const record=!best||best.stars<stars||(best.stars===stars&&elapsed<best.time);
+      const record=!late&&(!best||best.stars<stars||(best.stars===stars&&elapsed<best.time));
       const top=record?{stars,time:elapsed}:best;save('best'+s.l.id,top);
-      $('best').textContent=(record?'新纪录！':'最佳成绩　')+top.stars+' 星　'+fmt(top.time);
+      $('best').textContent=late?'超过 120 秒，本次不记成绩':(record?'新纪录！':'最佳成绩　')+top.stars+' 星　'+fmt(top.time);
       [523,659,784,1046].forEach((v,i)=>sound(v,.37,.11*i,.07));
     }
     $('shade').hidden=false;$('dashboard').inert=$('street').inert=true;
@@ -753,6 +784,10 @@ function Street(canvas) {
   $('reset').onclick=$('replay').onclick=()=>start(s.l.id);
   $('idle').onclick=idle;$('pause').onclick=()=>pause();
   $('go').onclick=()=>s.won?start(1-s.l.id):resume();
+  $('hand').onclick=()=>{
+    if(!Drive.handbrake(s)){note('请先踩刹车停稳','warn');return}
+    notification=null;bindOptions();wake();
+  };
   $('center').onclick=straighten;
   for(const el of locks)el.onclick=()=>{
     lock=Number(el.dataset.lock);setWheel(s.steer*lock);save('lock',lock);bindOptions();sound();
@@ -765,7 +800,7 @@ function Street(canvas) {
   };
   // A second touch does not produce a compatibility click on every browser.
   // Handle its release independently, e.g. brake held with the other thumb.
-  for(const control of [...gears,$('center'),$('idle')]){
+  for(const control of [...gears,$('center'),$('idle'),$('hand')]){
     let handledAt=-1000;
     control.addEventListener('pointerup',e=>{
       if(e.pointerType!=='touch'||e.isPrimary||paused)return;
@@ -853,7 +888,7 @@ function Street(canvas) {
       if(homing){setWheel(approach(wheel,0,lock*2.65*fixed));if(wheel===0)homing=false}
       const hit=step(s,fixed,gas,brake);
       if(hit) {
-        note(hit==='curb'?'碰到路沿，请换挡调整':'碰到车辆，请换挡调整','warn',1300);
+        note(hit==='line'?'压线锁止，请反向退出':hit==='curb'?'碰到路沿，请换挡调整':'碰到车辆，请换挡调整','warn',1300);
         sound(118,.21,0,.1);
         $('street').classList.remove('hit');void $('street').offsetWidth;$('street').classList.add('hit');
       }
@@ -863,7 +898,8 @@ function Street(canvas) {
       }
     }
     display(now);ticking=false;
-    const driven=(s.gear==='R'||s.gear==='D')&&!brake&&!s.blocked&&(gas||s.idle);
+    if(s.won){pause(true);return}
+    const driven=(s.gear==='R'||s.gear==='D')&&!s.hand&&!brake&&!s.blocked&&(gas||s.idle);
     if(s.speed||driven||homing||(key&&!drag&&!limited))frame=requestAnimationFrame(tick);
     else accumulator=0;
   }
